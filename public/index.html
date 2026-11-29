@@ -39,7 +39,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./enterprise.css">
-  <link rel="stylesheet" href="./robot-chat.css">
+  <link rel="stylesheet" href="./digital-brain.css">
   <link rel="stylesheet" href="./enterprise-themes.css">
   <link rel="stylesheet" href="./reference-palette.css">
   <link rel="stylesheet" href="./loisel.css">
@@ -54,7 +54,7 @@
     <div class="nav-kicker">WORKSPACE</div>
     <button class="side-link selected" id="nav-home"><span class="side-icon">⌂</span> Home</button>
     <button class="side-link" id="nav-new"><span class="side-icon">✦</span> AI studio <span class="nav-dot"></span></button>
-    <button class="side-link" id="nav-chat"><span class="side-icon">✧</span> Loisel chat</button>
+    <button class="side-link" id="nav-brain"><span class="side-icon">✧</span> Loisel Digital Brain</button>
     <button class="side-link" id="nav-saved"><span class="side-icon">▤</span> My library <span id="count" class="count">0</span></button>
     <button class="side-link" id="nav-quiz"><span class="side-icon">◇</span> Quiz studio</button>
     <a class="side-link" href="./account.html" id="nav-account"><span class="side-icon">◉</span> Account</a>
@@ -98,42 +98,21 @@
           <div class="hero-scene-status" role="status"><span class="live-dot" aria-hidden="true"></span><span id="orb-label">Loisel is ready to help</span></div>
         </div>
         <div class="hero-copy hero-details">
-          <p>Turn lectures into notes, ask questions, and discover what to practise next with your multilingual AI learning companion.</p>
-          <div class="hero-actions"><a href="#studio" id="home-start" class="cta">Start creating <span>↗</span></a><a href="#chat" id="home-chat" class="home-chat-link">Talk to Loisel <span aria-hidden="true">↗</span></a></div>
+          <p>Turn lectures into notes, track your learning, and discover what to practise next with your multilingual AI learning companion.</p>
+          <div class="hero-actions"><a href="#studio" id="home-start" class="cta">Start creating <span>↗</span></a><a href="#brain" id="home-brain" class="home-chat-link">Open Digital Brain <span aria-hidden="true">↗</span></a></div>
           <div class="hero-stats"><div><strong>08<span>+</span></strong><small>LEARNING MODES</small></div><div><strong>100<span>%</span></strong><small>LOCAL AUDIO</small></div><div><strong>0<span>₹</span></strong><small>API FEES</small></div></div>
         </div>
       </section>
     </div>
-    <div id="chat-view" class="hidden">
-      <section id="pip-chat" class="pip-chat glass" aria-labelledby="pip-chat-title">
-        <div class="pip-chat-intro">
-          <div class="pip-chat-avatar loisel-avatar loisel-letter-avatar" aria-hidden="true"><span>L</span></div>
-          <div><span class="mini-kicker">✦ YOUR AI COMPANION</span><h2 id="pip-chat-title">Talk to Loisel.</h2><p>Ask a question, speak a short voice prompt, or explore your lecture. The AI runs locally on your device.</p></div>
-          <span class="pip-chat-online"><span class="live-dot"></span> LOCAL FIRST</span>
-        </div>
-        <div class="pip-chat-tools">
-          <label for="pip-mode">Ask about <select id="pip-mode"><option value="general">Any topic</option><option value="notes">My recording</option><option value="pdf" disabled>My lecture PDF</option></select></label>
-          <label for="pip-model">AI engine <select id="pip-model"><option value="fast">Fast local · smaller model</option><option value="enhanced">Enhanced · WebGPU required</option></select></label>
-          <label class="pip-voice-toggle"><input type="checkbox" id="pip-speak"> Read replies aloud</label>
-        </div>
-        <div id="pip-messages" class="pip-messages" role="log" aria-live="polite" aria-label="AI chatbot conversation">
-          <div class="pip-message pip-assistant"><span class="pip-speaker">LOISEL ✦</span><p>Hello! I'm Loisel. Share a lecture, ask a question, or practise what you learned. Tap the microphone to speak.</p></div>
-        </div>
-        <div class="pip-quick-prompts" aria-label="Suggested questions">
-          <button type="button" data-pip-prompt="What can you do?">✧ What can you do?</button>
-          <button type="button" data-pip-prompt="Explain artificial intelligence simply">✧ Explain AI</button>
-          <button type="button" data-pip-prompt="Summarize my recording">✧ Summarize recording</button>
-        </div>
-        <form id="pip-form" class="pip-compose">
-          <label for="pip-question" class="sr-only">Your message to Loisel</label>
-          <input id="pip-question" type="text" maxlength="450" autocomplete="off" placeholder="Ask Loisel a question…">
-          <button type="button" id="pip-mic" class="pip-mic" aria-pressed="false" aria-label="Start voice question recording" title="Voice question, max 12 seconds">🎙</button>
-          <button type="submit" id="pip-send" class="pip-send" aria-label="Send question">Send <span aria-hidden="true">↗</span></button>
-        </form>
-        <div class="pip-chat-footer"><span id="pip-status" role="status">AI models download on first use; replies may be imperfect. Audio input is optional.</span><button type="button" id="pip-clear" class="pip-clear">Clear chat</button></div>
-        <p class="pip-disclaimer">Loisel uses a small local language model, not a cloud chatbot. It can't browse live information. Voice input uses browser microphone permission and local Whisper transcription; speech playback uses your device's speech synthesis service. Double-check important answers.</p>
-      </section>
-    </div>
+    <section id="brain-view" class="brain-view hidden" aria-labelledby="brain-title">
+      <header class="glass brain-hero"><div class="brain-orb" aria-hidden="true">✦</div><div><span class="mini-kicker">LOISEL · PERSONAL LEARNING INTELLIGENCE</span><h2 id="brain-title">Your Digital Brain.</h2><p>Every lecture builds knowledge. Every quiz reveals what to practise next.</p><small>Private, browser-local learning record · no paid AI API</small></div></header>
+      <div id="brain-stats" class="brain-stats" aria-label="Learning statistics"></div>
+      <section class="glass brain-panel"><h3>Today's revision mission</h3><div id="brain-mission"></div><button type="button" id="brain-practise" class="cta">Open Quiz Studio ↗</button></section>
+      <section class="glass brain-panel"><h3>Concept mastery</h3><p class="muted">Practice accuracy, not exam predictions. Unanswered questions are tracked separately.</p><div id="brain-concepts"></div></section>
+      <section class="glass brain-panel"><h3>Knowledge memory</h3><p class="muted">Distinct lecture sources and key concepts. Import existing browser-library notes only if they belong to you.</p><div id="brain-sources"></div><button type="button" id="brain-import" class="soft-button">Import my library</button></section>
+      <section class="glass brain-panel"><h3>Recent quiz attempts</h3><div id="brain-attempts"></div></section>
+      <p id="brain-status" role="status" aria-live="polite"></p><button id="brain-reset" type="button" class="soft-button">Reset my Digital Brain</button>
+    </section>
     <div id="main-view" class="hidden">
       <div class="flow-line" aria-label="Workflow"><div><span>01</span> CAPTURE</div><i></i><div><span>02</span> UNDERSTAND</div><i></i><div><span>03</span> LEARN</div></div>
 
@@ -259,7 +238,7 @@
             </label>
             <div class="quiz-pdf-actions">
               <input type="file" id="quiz-pdf-file" accept=".pdf,application/pdf" aria-describedby="quiz-pdf-info" />
-              <button type="button" id="quiz-pdf-clear" class="soft-button">Remove PDF</button><button type="button" id="quiz-pdf-ask" class="soft-button" disabled>Ask Loisel about PDF ↗</button>
+              <button type="button" id="quiz-pdf-clear" class="soft-button">Remove PDF</button><button type="button" id="quiz-pdf-ask" class="soft-button" disabled>Add PDF to Digital Brain ↗</button>
             </div>
             <p id="quiz-pdf-info" role="status" aria-live="polite">Only PDFs with selectable text are supported. Scanned/image-only PDFs need OCR first.</p>
           </div>
@@ -288,9 +267,9 @@
 </div>
 
 <script type="module" src="./app.js"></script>
-<script type="module" src="./robot-chat.js"></script>
+<script type="module" src="./digital-brain.js"></script>
 <script type="module" src="./quiz-hub.js"></script>
-<!-- Pocket mascot retired; Loisel chat remains available. -->
+<!-- Standalone chat retired; Digital Brain replaces it. -->
 <script type="module" src="./enterprise-ui.js"></script>
 <script type="module" src="./theme.js"></script>
 <script type="module" src="./account-link.js"></script>

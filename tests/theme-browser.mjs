@@ -35,7 +35,7 @@ async function verify(browser,{width=1440,height=900,systemDark=true,saved,webki
   assert.equal(await page.locator("html").getAttribute("data-theme-preference"),chosen);
   assert.equal(await page.locator('meta[name="theme-color"]').getAttribute("content"),resolved==="light"?"#f5f4ef":"#171d1b");
   assert.equal(await page.locator("#nw-theme-trigger").getAttribute("aria-expanded"),"false");
-  assert.equal(await page.locator("#pip-chat").isVisible(),false);
+  assert.equal(await page.locator("#brain-view").isVisible(),false);
   const trigger=page.locator("#nw-theme-trigger"),bounds=await trigger.boundingBox();
   assert.ok(bounds.height>=40&&bounds.width>=40,"appearance control must be touch sized");
   await trigger.click();
@@ -48,10 +48,8 @@ async function verify(browser,{width=1440,height=900,systemDark=true,saved,webki
   assert.equal(await page.locator("#nw-theme-menu").isVisible(),false);
   const lightCanvas=await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--nw-canvas").trim().toLowerCase());
   assert.equal(lightCanvas,"#f5f4ef","reference cream must be active");
-  const lightChat=await page.locator(".pip-message.pip-assistant").first().evaluate(e=>getComputedStyle(e).backgroundColor);
-  assert.equal(lightChat,"rgb(231, 224, 240)","reference lavender must color Pip's light chat");
-  const lightColor=await page.locator(".pip-message.pip-assistant p").first().evaluate(e=>getComputedStyle(e).color);
-  assert.ok(lum(numericColor(lightColor))<.2,"Chat answer should use dark ink in light theme: "+lightColor);
+  const lightColor=await page.locator("#brain-title").evaluate(e=>getComputedStyle(e).color);
+  assert.ok(lum(numericColor(lightColor))<.2,"Brain title should use dark ink in light theme: "+lightColor);
   const heroColor=await page.locator(".hero h1").evaluate(e=>getComputedStyle(e).color);
   assert.ok(lum(numericColor(heroColor))<.2,"Hero headline must be dark in light mode");
   await trigger.click();
@@ -59,7 +57,7 @@ async function verify(browser,{width=1440,height=900,systemDark=true,saved,webki
   assert.equal(await page.locator("html").getAttribute("data-theme"),"dark");
   const darkCanvas=await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--nw-canvas").trim().toLowerCase());
   assert.equal(darkCanvas,"#171d1b","dark theme must use coordinated charcoal");
-  const darkColor=await page.locator(".pip-message.pip-assistant p").first().evaluate(e=>getComputedStyle(e).color);
+  const darkColor=await page.locator("#brain-title").first().evaluate(e=>getComputedStyle(e).color);
   assert.ok(lum(numericColor(darkColor))>.65,"Chat answer should have pale foreground in dark mode: "+darkColor);
   await trigger.click();
   await page.locator('[data-theme-choice="system"]').click();
@@ -96,9 +94,9 @@ async function verify(browser,{width=1440,height=900,systemDark=true,saved,webki
     await page.locator(width<720?"#nw-dock-studio":"#nav-new").click();
     assert.ok(await page.locator("#results").isVisible(),"resume studio must preserve results");
     assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
-    const chatbot=page.locator("#pip-chat");
+    const chatbot=page.locator("#brain-view");
     assert.equal(await chatbot.isVisible(),false);
-    await page.locator("#workspace-menu").click();await page.locator("#nav-chat").click();
+    await page.locator("#workspace-menu").click();await page.locator("#nav-brain").click();
     assert.ok(await chatbot.isVisible());
   }
   const metrics=await page.evaluate(()=>({

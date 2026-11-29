@@ -6,7 +6,7 @@ import {LANGUAGE_LABELS} from "./speech-languages.js";
 import {extractLecturePdf,pageForEvidence,validateLecturePdf} from "./pdf-lecture.js";
 const $=id=>document.getElementById(id);
 const create=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;};
-let current=null,quiz=[],answers={},quizNotes=null,sourceTitle="",quizLanguage="en",quizPages=[];
+let current=null,quiz=[],answers={},quizNotes=null,sourceTitle="",quizLanguage="en",quizPages=[],quizSource=null;
 let pdfLecture=null,pdfReadToken=0,pdfReading=false;
 function notify(text){$("quiz-hub-status").textContent=text;}
 function toggleView(showQuiz){
@@ -55,16 +55,12 @@ $("quiz-lecture").addEventListener("change",updateSourceMode);
 const pdfInput=$("quiz-pdf-file"),pdfInfo=$("quiz-pdf-info"),buildButton=$("quiz-build"),askPdf=$("quiz-pdf-ask");
 function publishPdf(source){
  askPdf.disabled=!source;
- const mode=$("pip-mode"),option=mode.querySelector('option[value="pdf"]');
- // The UI must never expose a cleared source, even before chat listeners run.
- if(!source&&mode.value==="pdf")mode.value="general";
- option.disabled=!source;option.toggleAttribute("disabled",!source);
  document.dispatchEvent(new CustomEvent("notewave:pdf-source",{detail:{source}}));
 }
-askPdf.addEventListener("click",()=>{if(!pdfLecture)return;$("nav-chat").click();$("pip-mode").value="pdf";$("pip-chat").scrollIntoView({block:"start"});$("pip-question").focus({preventScroll:true});});
+askPdf.addEventListener("click",()=>{if(!pdfLecture)return;document.dispatchEvent(new CustomEvent("notewave:brain-source",{detail:{text:pdfLecture.text,title:pdfLecture.title,kind:"PDF"}}));$("nav-brain").click();});
 function resetPdf(){
  pdfReadToken++;pdfLecture=null;pdfReading=false;publishPdf(null);
- pdfInput.value="";pdfInfo.textContent="Your PDF stays in this browser for quizzes and Loisel questions.";
+ pdfInput.value="";pdfInfo.textContent="Your PDF stays in this browser for quizzes and Digital Brain.";
  buildButton.disabled=false;
 }
 $("quiz-pdf-clear").addEventListener("click",()=>{
@@ -86,7 +82,7 @@ pdfInput.addEventListener("change",async()=>{
   if(token!==pdfReadToken)return;
   pdfLecture=result;publishPdf(result);
   pdfInfo.textContent="✓ "+result.title+" · "+result.pageCount+" page"+(result.pageCount===1?"":"s")+" · "+result.characters.toLocaleString()+" characters extracted locally";
-  notify("Lecture PDF ready! Generate questions or ask Loisel about this PDF.");
+  notify("Lecture PDF ready! Generate questions or add this PDF to Digital Brain.");
  }catch(error){
   if(token===pdfReadToken){
    pdfLecture=null;
@@ -119,7 +115,7 @@ function lecture(){
  return {text:"",title:"",language:"en"};
 }
 function clearQuiz(){
- quiz=[];answers={};quizNotes=null;
+ quiz=[];answers={};quizNotes=null;quizSource=null;
  $("quiz-hub-questions").replaceChildren();
  $("quiz-hub-results").replaceChildren();
  $("quiz-hub-results").classList.add("hidden");
@@ -138,7 +134,7 @@ $("quiz-form").addEventListener("submit",event=>{
  try{attempt=buildLectureQuiz(chosen.text,{topic:focus,count:Number($("quiz-count").value)});}
  catch(error){notify("Quiz generation failed: "+(error.message||"Try another lecture."));return;}
  if(attempt.error){notify(attempt.error);return;}
- quiz=attempt.questions;quizNotes=attempt.notes;
+ quiz=attempt.questions;quizNotes=attempt.notes;quizSource=chosen;
  renderQuiz();
  notify("Ready: "+quiz.length+" source-grounded questions from "+sourceTitle+". Submit answers to reveal explanations and weak concepts.");
 });
@@ -170,6 +166,7 @@ $("quiz-retry").addEventListener("click",()=>{
 $("quiz-submit").addEventListener("click",()=>{
  if(!quiz.length)return;
  const grade=diagnoseQuiz(quiz,answers),holder=$("quiz-hub-results");
+ document.dispatchEvent(new CustomEvent("notewave:brain-quiz",{detail:{source:quizSource,questions:quiz,answers:{...answers}}}));
  holder.replaceChildren();
  holder.classList.remove("hidden");
  holder.append(create("h3","","Your learning report — "+grade.correct+" / "+grade.total+" ("+grade.score+"%)"));
@@ -194,16 +191,8 @@ $("quiz-submit").addEventListener("click",()=>{
    videos.href=lessonSearchUrl(question.answer,sourceTitle,quizLanguage);
    videos.target="_blank";videos.rel="noopener noreferrer";
    videos.setAttribute("aria-label","Search YouTube for lessons on "+question.answer+" (external site)");
-   const ask=create("button","soft-button","Ask Loisel to explain");
-   ask.type="button";ask.addEventListener("click",()=>{
-    const excerpt=quizNotes;
-    document.dispatchEvent(new CustomEvent("notewave:quiz-help",{detail:{
-     question:"Please explain "+question.answer+" in simple steps using this lecture: "+question.evidence,
-     notes:excerpt,pdf:quizPages.length?pdfLecture:null
-    }}));
-    $("nav-chat").click();
-    $("pip-chat").scrollIntoView({behavior:"smooth",block:"start"});
-   });
+   const ask=create("button","soft-button","Review in Digital Brain");
+   ask.type="button";ask.addEventListener("click",()=>$("nav-brain").click());
    row.append(videos,ask);item.append(row);
   }
   holder.append(item);

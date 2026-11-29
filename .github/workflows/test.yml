@@ -97,11 +97,11 @@ jobs:
         run: node tests/browser-smoke.mjs
       - name: Cross-browser enterprise UI responsive matrix
         run: node tests/responsive-smoke.mjs
-      - name: Loisel AI chatbot and voice browser verification
-        run: node tests/companion-browser.mjs
+      - name: Digital Brain module syntax
+        run: node --check public/digital-brain.js && node --check public/digital-brain-core.js
       - name: Loisel multilingual translation and Quiz Studio browser smoke
         run: node tests/loisel-browser.mjs
-      - name: Lecture PDF extraction and persistent Loisel companion browser matrix
+      - name: Lecture PDF extraction and Digital Brain browser matrix
         run: node tests/pdf-companion-browser.mjs
       - name: Enterprise dark/light/system theme browser matrix
         run: node tests/theme-browser.mjs
