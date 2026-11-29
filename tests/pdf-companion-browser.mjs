@@ -88,15 +88,11 @@ async function testFlow(browser,{mobile=false,mockPDF=false}={}){
   assert.match(await page.locator(".quiz-pdf-citation").first().innerText(),/Page 1/);
   assert.ok(await page.locator(".quiz-video-link").count()>0);
   await page.locator("#quiz-pdf-ask").click();
-  assert.ok(await page.locator("#pip-chat").isVisible());
+  assert.ok(await page.locator("#brain-view").isVisible());
   assert.equal(await page.locator("#main-view").isVisible(),false);
   assert.equal(await page.locator("#home-view").isVisible(),false);
-  assert.equal(await page.locator("#pip-mode").inputValue(),"pdf");
-  await page.locator("#pip-question").fill("What do solar panels convert?");
-  await page.locator("#pip-send").click();
-  await page.locator(".pip-citation").first().waitFor({state:"visible"});
-  assert.match(await page.locator(".pip-citation").first().innerText(),/Page 1/);
-  assert.match(await page.locator("#pip-messages").innerText(),/sunlight into electricity/);
+  assert.match(await page.locator("#brain-sources").innerText(),/solar/i);
+  assert.equal(await page.locator("#pip-chat").count(),0);
   if(!mobile)await page.locator("#workspace-menu").click();
   await page.locator(mobile?"#nw-dock-library":"#nav-saved").click();
   assert.ok(await page.locator("#saved-panel").isVisible());
@@ -105,10 +101,6 @@ async function testFlow(browser,{mobile=false,mockPDF=false}={}){
   await page.locator(mobile?"#nw-dock-quiz-studio":"#nav-quiz").click();
   await page.locator("#quiz-pdf-clear").click();
   assert.ok(await page.locator("#quiz-pdf-ask").isDisabled());
-  assert.equal(await page.locator('#pip-mode option[value="pdf"]').evaluate(option=>option.disabled&&option.hasAttribute("disabled")),true);
-  assert.notEqual(await page.locator("#pip-mode").inputValue(),"pdf");
-  assert.match(await page.locator("#pip-messages").textContent(),/PDF removed/);
-  assert.equal(await page.locator(".pip-citation").count(),0);
   const dimension=await page.evaluate(()=>({
    scroll:document.documentElement.scrollWidth,
    available:document.documentElement.clientWidth

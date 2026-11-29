@@ -68,7 +68,7 @@ function buildShell(){
  const items=[
   ["home","⌂","Home"],
   ["studio","✦","Studio"],
-  ["chat","✧","Chat"],
+  ["brain","✧","Brain"],
   ["library","▤","Library"],
   ["quiz-studio","◇","Quiz"]
  ];
@@ -138,13 +138,13 @@ function buildShell(){
  document.addEventListener("keydown",event=>{
   if(event.metaKey||event.ctrlKey||event.altKey||dialog.open)return;
   if(event.target?.closest?.("input,textarea,select,[contenteditable]"))return;
-  const keys={s:"studio",n:"new",l:"library",g:"galaxy",q:"quiz-studio",t:"tutor",h:"home",c:"chat"};
+  const keys={s:"studio",n:"new",l:"library",g:"galaxy",q:"quiz-studio",t:"tutor",h:"home",b:"brain"};
   const cmd=keys[event.key.toLowerCase()];
   if(cmd){event.preventDefault();execute(cmd);}
  });
 }
 function execute(key){
- const targets={home:"nav-home",studio:"nav-new",chat:"nav-chat",library:"nav-saved"};
+ const targets={home:"nav-home",studio:"nav-new",brain:"nav-brain",library:"nav-saved"};
  if(targets[key]){
   $(targets[key])?.click();
  }else if(key==="new"){
@@ -170,7 +170,7 @@ function announce(message){
  announce.timeout=setTimeout(()=>toast.classList.remove("visible"),2900);
 }
 function updateDock(){
- for(const target of ["home","studio","chat","library","quiz-studio"]){
+ for(const target of ["home","studio","brain","library","quiz-studio"]){
   const item=$("nw-dock-"+target);
   if(!item)continue;
   const current=target===lastView;
@@ -184,10 +184,10 @@ function updateDock(){
 // Page routing preserves local session state; only New session resets it.
 const workspaceViews={
  home:{id:"home-view",nav:"nav-home",label:"Home"},studio:{id:"main-view",nav:"nav-new",label:"AI studio"},
- chat:{id:"chat-view",nav:"nav-chat",label:"Loisel chat"},library:{id:"saved-panel",nav:"nav-saved",label:"My library"},
+ brain:{id:"brain-view",nav:"nav-brain",label:"Loisel Digital Brain"},library:{id:"saved-panel",nav:"nav-saved",label:"My library"},
  "quiz-studio":{id:"quiz-hub-view",nav:"nav-quiz",label:"Quiz studio"}
 };
-function routeFromLocation(){const hash=location.hash.slice(1);return hash==="create-panel"?"studio":Object.hasOwn(workspaceViews,hash)?hash:"home";}
+function routeFromLocation(){const hash=location.hash.slice(1);if(hash==="chat")return "brain";return hash==="create-panel"?"studio":Object.hasOwn(workspaceViews,hash)?hash:"home";}
 function showWorkspace(view){
  if(!Object.hasOwn(workspaceViews,view))return;
  const changed=lastView!==view;lastView=view;document.body.dataset.workspaceView=view;
@@ -229,12 +229,12 @@ function workspaceNavigation(){
  sidebar.addEventListener("click",event=>{if(event.target.closest("button.side-link,button.recent-item"))close();});
  $("nav-home").addEventListener("click",()=>showWorkspace("home"));
  sidebar.querySelector(".brand")?.addEventListener("click",event=>{event.preventDefault();showWorkspace("home");close();});
- $("nav-chat").addEventListener("click",()=>showWorkspace("chat"));
+ $("nav-brain").addEventListener("click",()=>showWorkspace("brain"));
  $("nav-session").addEventListener("click",()=>$("top-create").click());
- for(const [id,view] of [["home-start","studio"],["home-chat","chat"]])$(id).addEventListener("click",event=>{event.preventDefault();execute(view);});
+ for(const [id,view] of [["home-start","studio"],["home-brain","brain"]])$(id).addEventListener("click",event=>{event.preventDefault();execute(view);});
  document.addEventListener("notewave:workspace-view",event=>showWorkspace(event.detail.view));
  document.addEventListener("notewave:quiz-navigation",()=>showWorkspace("quiz-studio"));
- function restore(){restoringRoute=true;const view=routeFromLocation();if(view==="home"||view==="chat")showWorkspace(view);else execute(view);restoringRoute=false;}
+ function restore(){restoringRoute=true;const view=routeFromLocation();if(view==="home"||view==="brain")showWorkspace(view);else execute(view);restoringRoute=false;}
  window.addEventListener("popstate",restore);
  window.addEventListener("hashchange",()=>{if(routeFromLocation()!==lastView)restore();});restore();
 }

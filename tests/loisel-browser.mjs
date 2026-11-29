@@ -21,7 +21,7 @@ async function quizScenario(browser,width,height){
   await seedProfile(page);
  await page.goto(url,{waitUntil:"domcontentloaded"});
   assert.match(await page.locator("#hero-title").innerText(),/Loisel/);
-  assert.equal(await page.locator("#pip-chat-title").isVisible(),false);
+  assert.equal(await page.locator("#brain-title").isVisible(),false);
   const logo=page.locator(".loisel-knowledge-scene");
   assert.ok(await logo.isVisible(),"Cinematic L hero mark is missing");
   assert.equal(await page.locator(".loisel-hero-photo").count(),0,"Old full-size android image must not render");
@@ -42,6 +42,11 @@ async function quizScenario(browser,width,height){
   assert.ok(await page.locator(".quiz-video-link").count()>=1,"weak topic should link to learning video search");
   const urlString=await page.locator(".quiz-video-link").first().getAttribute("href");
   assert.ok(new URL(urlString).hostname==="www.youtube.com");
+  if(width>=700)await page.locator("#workspace-menu").click();
+  await page.locator(width<700?"#nw-dock-brain":"#nav-brain").click();
+  assert.ok(await page.locator("#brain-view").isVisible());
+  assert.match(await page.locator("#brain-attempts").innerText(),/Pasted lecture/);
+  assert.equal(await page.locator("#pip-chat").count(),0);
   const w=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,viewport:document.documentElement.clientWidth}));
   assert.ok(w.scroll<=w.viewport+3,"Horizontal overflow: "+JSON.stringify(w));
   assert.deepEqual(errors,[],"Unexpected errors "+errors.join("; "));

@@ -42,7 +42,7 @@ async function scenario(browser,width,height,{ios=false,landscape=false}={}){
   assert.equal(centerpiece.animation,"none");
   const panel=page.locator("#create-panel");
   assert.equal(await panel.isVisible(),false);
-  assert.equal(await page.locator("#pip-chat").isVisible(),false);
+  assert.equal(await page.locator("#brain-view").isVisible(),false);
   assert.equal(await page.locator("#workspace-sidebar").getAttribute("data-open"),"false");
   if(width>940&&await page.evaluate(()=>matchMedia("(hover: hover) and (pointer: fine)").matches)){
    await page.mouse.move(Math.floor(width/2),150);await page.mouse.move(Math.floor(width/2)+10,150);await page.mouse.move(1,120,{steps:5});
@@ -52,10 +52,10 @@ async function scenario(browser,width,height,{ios=false,landscape=false}={}){
   }
   await page.locator("#home-start").click();assert.ok(await panel.isVisible());
   assert.equal(await page.locator("#home-view").isVisible(),false);
-  await page.locator("#workspace-menu").click();await page.locator("#nav-chat").click();
-  assert.ok(await page.locator("#pip-chat").isVisible());assert.equal(await panel.isVisible(),false);
+  await page.locator("#workspace-menu").click();await page.locator("#nav-brain").click();
+  assert.ok(await page.locator("#brain-view").isVisible());assert.equal(await panel.isVisible(),false);
   await page.goBack();await panel.waitFor({state:"visible"});
-  await page.goForward();await page.locator("#pip-chat").waitFor({state:"visible"});
+  await page.goForward();await page.locator("#brain-view").waitFor({state:"visible"});
   await page.goBack();await panel.waitFor({state:"visible"});
 
   // Navigation: bottom dock on touch screens, command palette everywhere.

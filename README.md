@@ -233,3 +233,7 @@ CI covers installed-browser translation, fallback selection, q4 cache configurat
 The previous large translation worker is retained in the repository for compatibility but **is never invoked from the audio processing route**. The product never labels untranslated notes with the requested output language. Audio, Quiz Studio, PDF lessons, saved notes and Loisel stay intact.
 
 **Tests:** New unit tests cover UTF-8 chunk sizes, limits, cancellation, error handling, lack of automatic weights and online consent. Chromium browser tests assert completed source notes without any external request, then online translation only after the user clicks. Actual third-party availability and translation quality depend on the live provider and are not established by the mocked browser tests.
+
+## Loisel Digital Brain
+
+The standalone chat workspace is retired. Digital Brain records distinct lecture sources, keywords and submitted Quiz Studio attempts in profile-scoped browser storage. Accuracy uses answered questions only. Revision missions prioritize observed mistakes, then untested concepts. The older shared browser library can be imported explicitly. Reset removes only Digital Brain history. No cloud AI, database or paid API is required. Practice evidence is not a formal assessment. Legacy chat files remain unmounted for rollback.

@@ -1,0 +1,6 @@
+import test from "node:test";import assert from "node:assert/strict";
+import {emptyBrain,addSource,addAttempt,summarizeBrain,storageKey,readBrain} from "../public/digital-brain-core.js";
+test("empty brain never invents mastery",()=>{const s=summarizeBrain(emptyBrain());assert.equal(s.accuracy,null);assert.equal(s.concepts.length,0);});
+test("sources deduplicate",()=>{const source={text:"Trees and graphs",title:"DSA",keywords:["trees","graphs"]};const b=addSource(emptyBrain(),source);assert.equal(addSource(b,source),b);assert.equal(summarizeBrain(b).untested.length,2);});
+test("quiz tracks wrong, correct and skipped separately",()=>{const b=addAttempt(emptyBrain(),{source:{text:"Trees and graphs",title:"DSA"},questions:[{id:"a",answer:"trees",evidence:"Trees branch"},{id:"b",answer:"graphs"},{id:"c",answer:"nodes"}],answers:{a:"wrong",b:"graphs"}});const s=summarizeBrain(b);assert.equal(s.accuracy,50);assert.equal(s.skipped,1);assert.equal(s.weak[0].topic,"trees");assert.equal(s.weak[0].evidence,"Trees branch");assert.equal(s.untested[0].topic,"nodes");});
+test("storage is profile scoped",()=>{const b=emptyBrain();const storage={getItem:k=>k===storageKey("alice")?JSON.stringify({...b,sources:[{id:"a",keywords:[]}]}):null};assert.equal(readBrain(storage,"alice").sources.length,1);assert.equal(readBrain(storage,"bob").sources.length,0);});

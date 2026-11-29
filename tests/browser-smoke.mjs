@@ -28,8 +28,8 @@ try{
  await page.locator("#workspace-menu").click();
  await page.locator("#nav-home").click();
  await page.locator("#home-view").waitFor({state:"visible"});
- await page.locator("#home-chat").click();
- await page.locator("#chat-view").waitFor({state:"visible"});
+ await page.locator("#home-brain").click();
+ await page.locator("#brain-view").waitFor({state:"visible"});
  await page.locator("#workspace-menu").click();
  await page.locator("#workspace-sidebar .brand").click();
  await page.locator("#home-view").waitFor({state:"visible"});
