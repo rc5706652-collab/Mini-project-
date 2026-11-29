@@ -119,13 +119,14 @@
       <header class="glass brain-hero viva-hero"><div class="viva-orb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div><span class="mini-kicker">LOISEL · ORAL EXAM PRACTICE</span><h2 id="viva-title">AI Voice Viva.</h2><p>Hear a question. Speak your answer. Review the evidence.</p><small>Browser-local transcription · source-grounded key-term recall</small></div></header>
       <section class="glass brain-panel" id="viva-setup"><h3>Prepare your viva</h3>
         <form id="viva-form"><div class="viva-fields">
-          <label>Study source<select id="viva-source"><option value="paste">Paste lecture text</option></select></label>
+          <label>Study source<select id="viva-source"><option value="paste">Paste lecture text</option><option value="upload-pdf">Upload PDF</option></select></label>
           <label>Focus topic (optional)<input id="viva-topic" maxlength="90" placeholder="e.g., recursion"></label>
           <label>Questions<select id="viva-count"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option></select></label>
           <label>Speech language<select id="viva-language"><option value="en">English</option><option value="hi">Hindi</option><option value="kn">Kannada</option><option value="te">Telugu</option><option value="ta">Tamil</option><option value="auto">Auto-detect</option></select></label>
         </div><label id="viva-paste-label">Lecture text<textarea id="viva-paste" rows="6" maxlength="100000" placeholder="Paste a lecture, then Loisel will ask questions from it."></textarea></label>
+        <div id="viva-pdf-group" class="viva-pdf-group hidden"><label for="viva-pdf-file">Upload a lecture PDF<input type="file" id="viva-pdf-file" accept=".pdf,application/pdf"></label><p class="muted" id="viva-pdf-info" role="status" aria-live="polite">Choose a searchable PDF (up to 15 MB and 100 pages). Text is extracted in this browser; scanned PDFs need OCR first.</p><button type="button" id="viva-pdf-clear" class="soft-button" disabled>Clear PDF</button></div>
         <p class="muted">Answer with the missing key term or phrase in the language of your source. Free-form explanations can be reviewed against evidence, but are not automatically judged for meaning.</p>
-        <button class="cta" type="submit">Start viva ↗</button></form>
+        <button class="cta" id="viva-start" type="submit">Start viva ↗</button></form>
       </section>
       <section id="viva-exam" class="glass brain-panel hidden" aria-label="Oral examination">
         <div class="viva-top"><strong id="viva-progress"></strong><button id="viva-end" type="button" class="soft-button">End session</button></div>
