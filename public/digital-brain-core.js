@@ -6,12 +6,12 @@ export function addSource(b,{text,title,keywords=[],kind="Lecture"}={},at=new Da
  if(!String(text??"").trim())return b;const id=sourceId(text);if(b.sources.some(s=>s.id===id))return b;
  return {...b,sources:[{id,title:clean(title)||"Untitled lecture",kind:clean(kind,30),keywords:[...new Set(keywords.map(k=>clean(k,80)).filter(Boolean))].slice(0,12),at},...b.sources].slice(0,200)};
 }
-export function addAttempt(b,{source,questions=[],answers={}}={},at=new Date().toISOString()){
+export function addAttempt(b,{source,questions=[],answers={},mode="quiz"}={},at=new Date().toISOString()){
  if(!source?.text||!questions.length)return b;
  const updated=addSource(b,{...source,kind:source.pages?.length?"PDF":"Lecture"},at);
  const rows=questions.map(q=>({topic:clean(q.topic||q.answer,100),correct:answers[q.id]===q.answer,answered:Object.hasOwn(answers,q.id)&&String(answers[q.id]??"").trim()!=="",evidence:clean(q.evidence,450)})).filter(q=>q.topic);
  if(!rows.length)return updated;
- return {...updated,attempts:[{sourceId:sourceId(source.text),title:clean(source.title)||"Lecture",at,rows},...updated.attempts].slice(0,200)};
+ return {...updated,attempts:[{sourceId:sourceId(source.text),title:clean(source.title)||"Lecture",mode:mode==="viva"?"viva":"quiz",at,rows},...updated.attempts].slice(0,200)};
 }
 export function summarizeBrain(b){
  const concepts=new Map();let correct=0,answered=0,skipped=0;

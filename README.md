@@ -237,3 +237,7 @@ The previous large translation worker is retained in the repository for compatib
 ## Loisel Digital Brain
 
 The standalone chat workspace is retired. Digital Brain records distinct lecture sources, keywords and submitted Quiz Studio attempts in profile-scoped browser storage. Accuracy uses answered questions only. Revision missions prioritize observed mistakes, then untested concepts. The older shared browser library can be imported explicitly. Reset removes only Digital Brain history. No cloud AI, database or paid API is required. Practice evidence is not a formal assessment. Legacy chat files remain unmounted for rollback.
+
+## AI Voice Viva
+
+Practise lecture-grounded spoken key-term recall using pasted notes, the current lecture, the browser library, or a loaded lecture PDF. Questions are read through the device speech service (which may use online providers); the optional microphone uses local Whisper after model downloads. Recording stops after 30 seconds, releases the mic, and cancels on navigation. Review the editable transcript before scoring. Typed answers work without a mic. Matching is deliberately conservative; free-form semantic correctness is not inferred. Reports distinguish matched terms, review items and skipped questions. Completed sessions feed labelled Viva attempts into the local Digital Brain; audio is not persisted. Browser CI uses a mocked microphone/transcription path and does not certify real-device ASR quality.
