@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="./style.css">
   <link rel="stylesheet" href="./enterprise.css">
   <link rel="stylesheet" href="./digital-brain.css">
-  <link rel="stylesheet" href="./voice-viva.css">
+
   <link rel="stylesheet" href="./enterprise-themes.css">
   <link rel="stylesheet" href="./reference-palette.css">
   <link rel="stylesheet" href="./loisel.css">
@@ -58,7 +58,7 @@
     <button class="side-link" id="nav-brain"><span class="side-icon">✧</span> Loisel Digital Brain</button>
     <button class="side-link" id="nav-saved"><span class="side-icon">▤</span> My library <span id="count" class="count">0</span></button>
     <button class="side-link" id="nav-quiz"><span class="side-icon">◇</span> Quiz studio</button>
-    <button class="side-link" id="nav-viva"><span class="side-icon">◉</span> AI Voice Viva</button>
+    <button class="side-link" id="nav-revision"><span class="side-icon">◉</span> Smart Revision</button>
     <a class="side-link" href="./account.html" id="nav-account"><span class="side-icon">◉</span> Account</a>
     <button class="side-link" id="nav-session"><span class="side-icon">＋</span> New session</button>
     <div class="nav-kicker nav-gap">RECENT SESSIONS</div>
@@ -109,38 +109,19 @@
     <section id="brain-view" class="brain-view hidden" aria-labelledby="brain-title">
       <header class="glass brain-hero"><div class="brain-orb" aria-hidden="true">✦</div><div><span class="mini-kicker">LOISEL · PERSONAL LEARNING INTELLIGENCE</span><h2 id="brain-title">Your Digital Brain.</h2><p>Every lecture builds knowledge. Every quiz reveals what to practise next.</p><small>Private, browser-local learning record · no paid AI API</small></div></header>
       <div id="brain-stats" class="brain-stats" aria-label="Learning statistics"></div>
-      <section class="glass brain-panel"><h3>Today's revision mission</h3><div id="brain-mission"></div><button type="button" id="brain-practise" class="cta">Open Quiz Studio ↗</button> <button type="button" id="brain-viva" class="soft-button">Practise Voice Viva ↗</button></section>
+      <section class="glass brain-panel"><h3>Today's revision mission</h3><div id="brain-mission"></div><button type="button" id="brain-practise" class="cta">Open Quiz Studio ↗</button> <button type="button" id="brain-revision" class="soft-button">Open Smart Revision ↗</button></section>
       <section class="glass brain-panel"><h3>Concept mastery</h3><p class="muted">Practice accuracy, not exam predictions. Unanswered questions are tracked separately.</p><div id="brain-concepts"></div></section>
       <section class="glass brain-panel"><h3>Knowledge memory</h3><p class="muted">Distinct lecture sources and key concepts. Import existing browser-library notes only if they belong to you.</p><div id="brain-sources"></div><button type="button" id="brain-import" class="soft-button">Import my library</button></section>
       <section class="glass brain-panel"><h3>Recent practice attempts</h3><div id="brain-attempts"></div></section>
       <p id="brain-status" role="status" aria-live="polite"></p><button id="brain-reset" type="button" class="soft-button">Reset my Digital Brain</button>
     </section>
-    <section id="viva-view" class="brain-view hidden" aria-labelledby="viva-title">
-      <header class="glass brain-hero viva-hero"><div class="viva-orb" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div><span class="mini-kicker">LOISEL · ORAL EXAM PRACTICE</span><h2 id="viva-title">AI Voice Viva.</h2><p>Hear a question. Speak your answer. Review the evidence.</p><small>Browser-local transcription · source-grounded key-term recall</small></div></header>
-      <section class="glass brain-panel" id="viva-setup"><h3>Prepare your viva</h3>
-        <form id="viva-form"><div class="viva-fields">
-          <label>Study source<select id="viva-source"><option value="paste">Paste lecture text</option><option value="upload-pdf">Upload PDF</option></select></label>
-          <label>Focus topic (optional)<input id="viva-topic" maxlength="90" placeholder="e.g., recursion"></label>
-          <label>Questions<select id="viva-count"><option value="3">3</option><option value="5" selected>5</option><option value="8">8</option></select></label>
-          <label>Speech language<select id="viva-language"><option value="en">English</option><option value="hi">Hindi</option><option value="kn">Kannada</option><option value="te">Telugu</option><option value="ta">Tamil</option><option value="auto">Auto-detect</option></select></label>
-        </div><label id="viva-paste-label">Lecture text<textarea id="viva-paste" rows="6" maxlength="100000" placeholder="Paste a lecture, then Loisel will ask questions from it."></textarea></label>
-        <div id="viva-pdf-group" class="viva-pdf-group hidden"><label for="viva-pdf-file">Upload a lecture PDF<input type="file" id="viva-pdf-file" accept=".pdf,application/pdf"></label><p class="muted" id="viva-pdf-info" role="status" aria-live="polite">Choose a searchable PDF (up to 15 MB and 100 pages). Text is extracted in this browser; scanned PDFs need OCR first.</p><button type="button" id="viva-pdf-clear" class="soft-button" disabled>Clear PDF</button></div>
-        <p class="muted">Answer with the missing key term or phrase in the language of your source. Free-form explanations can be reviewed against evidence, but are not automatically judged for meaning.</p>
-        <button class="cta" id="viva-start" type="submit">Start viva ↗</button></form>
-      </section>
-      <section id="viva-exam" class="glass brain-panel hidden" aria-label="Oral examination">
-        <div class="viva-top"><strong id="viva-progress"></strong><button id="viva-end" type="button" class="soft-button">End session</button></div>
-        <progress id="viva-meter" max="1" value="0" aria-label="Viva progress"></progress>
-        <h3 id="viva-question" aria-live="polite"></h3>
-        <div class="viva-controls"><button id="viva-hear" class="soft-button" type="button">🔊 Hear question</button><label><input id="viva-autospeak" type="checkbox"> Read next question aloud</label></div>
-        <p class="muted tiny">Playback uses your device’s speech service, which may use a provider online. Recording uses local Whisper; first use downloads model files.</p>
-        <div class="viva-controls"><button id="viva-mic" type="button" class="cta" aria-pressed="false">🎙 Record answer</button><button id="viva-cancel" type="button" class="soft-button hidden">Cancel recording / transcription</button></div>
-        <label>Review or type your answer<textarea id="viva-answer" rows="3" maxlength="1500" placeholder="Your transcribed answer appears here."></textarea></label>
-        <div class="viva-controls"><button id="viva-check" type="button" class="cta">Check answer</button><button id="viva-skip" type="button" class="soft-button">Skip</button><button id="viva-next" type="button" class="cta hidden">Next question ↗</button></div>
-        <div id="viva-feedback" class="viva-feedback" aria-live="polite"></div>
-      </section>
-      <section id="viva-summary" class="glass brain-panel hidden" aria-label="Viva report" aria-live="polite"><h3>Viva report</h3><p id="viva-result"></p><div id="viva-review"></div><div class="viva-controls"><button id="viva-retry" type="button" class="cta">Retry review topics</button><button id="viva-brain" type="button" class="soft-button">Open Digital Brain ↗</button></div></section>
-      <p id="viva-status" role="status" aria-live="polite"></p>
+    <section id="revision-view" class="brain-view hidden" aria-labelledby="revision-title">
+      <header class="glass brain-hero"><div class="brain-orb" aria-hidden="true">◉</div><div><span class="mini-kicker">LOISEL · SPACED REVISION</span><h2 id="revision-title">Smart Revision.</h2><p>Know what to review today, revisit lecture evidence, and build a consistent study habit.</p><small>Based on your actual practice history · private, browser-local</small></div></header>
+      <div id="revision-stats" class="brain-stats" aria-label="Revision statistics"></div>
+      <section class="glass brain-panel"><h3>Today's revision queue</h3><p class="muted">Missed and skipped concepts come first. Reviewing a concept schedules a revisit; it does not change your quiz score.</p><div id="revision-due" aria-live="polite"></div></section>
+      <section class="glass brain-panel"><h3>Upcoming reviews</h3><div id="revision-upcoming"></div></section>
+      <section class="glass brain-panel"><h3>Continue learning</h3><p>Complete a quiz or import your lecture notes into Digital Brain to build your revision queue.</p><button type="button" class="cta" id="revision-quiz">Open Quiz Studio ↗</button> <button type="button" class="soft-button" id="revision-brain">Open Digital Brain ↗</button></section>
+      <p id="revision-status" role="status" aria-live="polite"></p>
     </section>
     <div id="main-view" class="hidden">
       <div class="flow-line" aria-label="Workflow"><div><span>01</span> CAPTURE</div><i></i><div><span>02</span> UNDERSTAND</div><i></i><div><span>03</span> LEARN</div></div>
@@ -272,7 +253,7 @@
             <p id="quiz-pdf-info" role="status" aria-live="polite">Only PDFs with selectable text are supported. Scanned/image-only PDFs need OCR first.</p>
           </div>
           <p class="muted tiny">Questions use only information in your selected lecture. A topic must appear in the lecture for a topic-focused quiz. This assessment reflects one practice attempt, not a diagnosis of ability.</p>
-          <div class="quiz-hub-actions"><button type="submit" id="quiz-build" class="cta">◇ Generate lecture quiz ↗</button><button type="button" id="quiz-go-studio" class="soft-button">← Back to Studio</button><button type="button" id="quiz-viva" class="soft-button">Try Voice Viva ↗</button></div>
+          <div class="quiz-hub-actions"><button type="submit" id="quiz-build" class="cta">◇ Generate lecture quiz ↗</button><button type="button" id="quiz-go-studio" class="soft-button">← Back to Studio</button><button type="button" id="quiz-revision" class="soft-button">Open Smart Revision ↗</button></div>
         </form>
         <p id="quiz-hub-status" role="status" aria-live="polite">Choose a current recording, saved lecture, PDF or pasted text to begin.</p>
       </section>
@@ -297,7 +278,7 @@
 
 <script type="module" src="./app.js"></script>
 <script type="module" src="./digital-brain.js"></script>
-<script type="module" src="./voice-viva.js"></script>
+<script type="module" src="./smart-revision.js"></script>
 <script type="module" src="./quiz-hub.js"></script>
 <!-- Standalone chat retired; Digital Brain replaces it. -->
 <script type="module" src="./enterprise-ui.js"></script>

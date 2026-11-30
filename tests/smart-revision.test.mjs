@@ -1,0 +1,6 @@
+import test from "node:test";import assert from "node:assert/strict";import {buildRevision,markReviewed} from "../public/smart-revision-core.js";
+const now=Date.parse("2026-11-30T00:00:00Z"),at=new Date(now).toISOString();
+const brain={sources:[{id:"a",title:"A",keywords:["untested"],at}],attempts:[{sourceId:"a",title:"A",at,rows:[{topic:"missed",answered:true,correct:false,evidence:"Evidence"},{topic:"correct",answered:true,correct:true},{topic:"skipped",answered:false,correct:false}]}]};
+test("missed and skipped first, correct scheduled later",()=>{const p=buildRevision(brain,{},now);assert.deepEqual(p.due.map(c=>c.topic),["missed","skipped","untested"]);assert.equal(p.upcoming[0].topic,"correct");assert.equal(p.due[0].evidence,"Evidence");});
+test("review schedules next day without altering quiz history",()=>{const c=buildRevision(brain,{},now).due[0],r=markReviewed({},c,now);const p=buildRevision(brain,r,now);assert.equal(p.upcoming[0].topic,"missed");assert.equal(p.upcoming[0].due,now+86400000);assert.equal(p.missed,1);});
+test("new attempt supersedes old review",()=>{const c=buildRevision(brain,{},now).due[0],r=markReviewed({},c,now);const later=now+1000;const b={...brain,attempts:[{...brain.attempts[0],at:new Date(later).toISOString()},...brain.attempts]};assert.equal(buildRevision(b,r,later).due[0].topic,"missed");});

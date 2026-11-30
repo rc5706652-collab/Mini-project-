@@ -101,34 +101,11 @@ async function testFlow(browser,{mobile=false,mockPDF=false}={}){
   await page.locator(mobile?"#nw-dock-quiz-studio":"#nav-quiz").click();
   await page.locator("#quiz-pdf-clear").click();
   assert.ok(await page.locator("#quiz-pdf-ask").isDisabled());
-  // Direct Viva PDF upload must work without a PDF loaded by Quiz Studio.
   await page.locator("#workspace-menu").click();
-  await page.locator("#nav-viva").click();
-  await page.locator("#viva-source").selectOption("upload-pdf");
-  assert.ok(await page.locator("#viva-pdf-group").isVisible());
-  assert.ok(await page.locator("#viva-start").isDisabled());
-  await page.locator("#viva-pdf-file").setInputFiles({name:"bad.txt",mimeType:"text/plain",buffer:Buffer.from("not a PDF")});
-  await page.waitForFunction(()=>document.querySelector("#viva-pdf-info").textContent.includes("Only PDF"));
-  assert.ok(await page.locator("#viva-start").isDisabled());
-  await page.locator("#viva-pdf-file").setInputFiles({name:"viva-solar.pdf",mimeType:"application/pdf",buffer:validPdf});
-  await page.waitForFunction(()=>document.querySelector("#viva-pdf-info").textContent.includes("Ready for viva"),{},{timeout:35000});
-  assert.ok(await page.locator("#viva-start").isEnabled());
-  await page.locator("#viva-pdf-clear").click();
-  assert.ok(await page.locator("#viva-start").isDisabled());
-  await page.locator("#viva-pdf-file").setInputFiles({name:"viva-solar.pdf",mimeType:"application/pdf",buffer:validPdf});
-  await page.waitForFunction(()=>document.querySelector("#viva-pdf-info").textContent.includes("Ready for viva"),{},{timeout:35000});
-  await page.locator("#viva-count").selectOption("3");
-  await page.locator("#viva-start").click();
-  await page.locator("#viva-question").waitFor({state:"visible"});
-  assert.match(await page.locator("#viva-question").innerText(),/______/);
-  await page.locator("#viva-answer").fill("review this");
-  await page.locator("#viva-check").click();
-  assert.match(await page.locator("#viva-feedback").innerText(),/viva-solar.pdf · Page 1/);
-  page.once("dialog",dialog=>dialog.accept());
-  await page.locator("#viva-end").click();
-  assert.match(await page.locator("#viva-review").innerText(),/viva-solar.pdf · Page 1/);
-  await page.locator("#viva-brain").click();
-  assert.match(await page.locator("#brain-attempts").innerText(),/Voice Viva · viva-solar.pdf/);
+  await page.locator("#nav-revision").click();
+  assert.ok(await page.locator("#revision-view").isVisible());
+  assert.match(await page.locator("#revision-due").innerText(),/solar/i);
+  assert.equal(await page.locator("#nav-viva").count(),0);
   const dimension=await page.evaluate(()=>({
    scroll:document.documentElement.scrollWidth,
    available:document.documentElement.clientWidth
