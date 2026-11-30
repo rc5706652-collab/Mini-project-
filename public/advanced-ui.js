@@ -154,7 +154,7 @@ export async function createAdvancedStudio({openSaved,onDelete}){
    const description=el("p","memory-excerpt",String(item.notes.summary||item.notes.transcript).slice(0,190));
    const open=el("button","","Open notes");open.onclick=()=>openSaved(item);
    const remove=el("button","","Delete");remove.onclick=async()=>{
-    try{await deleteSession(item.id);onDelete(item.id);await refreshMemory();}
+    try{onDelete(item.id);await deleteSession(item.id);await refreshMemory();}
     catch(error){$("memory-status").textContent=error.message;}
    };
    card.append(title,date,description,open,remove);holder.append(card);
@@ -170,7 +170,7 @@ export async function createAdvancedStudio({openSaved,onDelete}){
   catch(error){$("memory-status").textContent="Local knowledge indexing unavailable; original saved notes remain accessible.";}
  }
  async function save(item){try{await saveSession(item);await refreshMemory();}catch(e){$("memory-status").textContent="Could not index note: "+e.message;}}
- async function remove(id){try{await deleteSession(id);await refreshMemory();}catch{}}
- async function clear(){try{await clearSessions();await refreshMemory();}catch{}}
+ async function remove(id){try{await deleteSession(id);await refreshMemory();}catch(e){$("memory-status").textContent="Could not delete indexed note: "+e.message;}}
+ async function clear(){try{await clearSessions();await refreshMemory();}catch(e){$("memory-status").textContent="Could not clear indexed notes: "+e.message;}}
  return {update,init,save,remove,clear,refreshMemory};
 }
