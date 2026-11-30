@@ -1,0 +1,6 @@
+export const SYSTEM="You are Loisel, NoteWave's helpful AI study companion. Answer the user's questions clearly and conversationally, using the user's language when possible. Give useful examples when appropriate. Admit uncertainty, never invent sources, and do not claim to browse the live web. You are a small local model.";
+export const MAX_HISTORY=8;
+export function buildMessages(history,question){const q=String(question??"").trim().slice(0,2000);if(!q)throw Error("Enter a question.");const recent=history.filter(m=>m&&["user","assistant"].includes(m.role)&&typeof m.content==="string"&&m.content.trim()).slice(-MAX_HISTORY).map(m=>({role:m.role,content:m.content.slice(0,1800)}));return [{role:"system",content:SYSTEM},...recent,{role:"user",content:q}];}
+export function remember(history,question,answer){return [...history,{role:"user",content:String(question).slice(0,2000)},{role:"assistant",content:String(answer).slice(0,4000)}].slice(-MAX_HISTORY);}
+export function cleanReply(value){return String(value??"").replace(/^\s*(?:assistant|answer)\s*:\s*/i,"").trim().slice(0,5000);}
+export function litePrompt(messages){return messages.map(m=>m.role+": "+m.content).join("\n").slice(-3500)+"\nassistant:";}

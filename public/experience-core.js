@@ -29,7 +29,7 @@ export function tiltFromPointer(x,y,width,height,maxAngle=3){
 }
 export const paletteCommands=Object.freeze([
  {id:"home",label:"Home",description:"Return to the NoteWave landing page",shortcut:"H"},
- {id:"simulations",label:"Interactive Simulations",description:"Explore interactive two and three dimensional models",shortcut:"I"},
+ {id:"chat",label:"Loisel AI",description:"Ask questions and have an AI conversation",shortcut:"C"},
  {id:"brain",label:"Loisel Digital Brain",description:"Review your learning memory and weak concepts",shortcut:"B"},
  {id:"studio",label:"AI Studio",description:"Go to your recording workspace",shortcut:"S"},
  {id:"new",label:"New session",description:"Start a fresh recording or transcript",shortcut:"N"},

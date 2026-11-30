@@ -45,7 +45,7 @@
   <link rel="stylesheet" href="./reference-palette.css">
   <link rel="stylesheet" href="./loisel.css">
   <link rel="stylesheet" href="./loisel-experience.css">
-  <link rel="stylesheet" href="./simulations.css">
+  <link rel="stylesheet" href="./loisel-ai-chat.css">
 </head>
 <body class="nw-enterprise">
 <div class="aurora aurora-one" aria-hidden="true"></div><div class="aurora aurora-two" aria-hidden="true"></div>
@@ -59,7 +59,7 @@
     <button class="side-link" id="nav-brain"><span class="side-icon">✧</span> Loisel Digital Brain</button>
     <button class="side-link" id="nav-saved"><span class="side-icon">▤</span> My library <span id="count" class="count">0</span></button>
     <button class="side-link" id="nav-quiz"><span class="side-icon">◇</span> Quiz studio</button>
-    <button class="side-link" id="nav-simulations"><span class="side-icon">◇</span> Interactive Simulations</button>
+    <button class="side-link" id="nav-chat"><span class="side-icon">✦</span> Loisel AI</button>
     <a class="side-link" href="./account.html" id="nav-account"><span class="side-icon">◉</span> Account</a>
     <button class="side-link" id="nav-session"><span class="side-icon">＋</span> New session</button>
     <div class="nav-kicker nav-gap">RECENT SESSIONS</div>
@@ -116,15 +116,16 @@
       <section class="glass brain-panel"><h3>Recent practice attempts</h3><div id="brain-attempts"></div></section>
       <p id="brain-status" role="status" aria-live="polite"></p><button id="brain-reset" type="button" class="soft-button">Reset my Digital Brain</button>
     </section>
-    <section id="simulations-view" class="brain-view hidden" aria-labelledby="sim-title">
-      <header class="glass brain-hero"><div class="brain-orb" aria-hidden="true">◇</div><div><span class="mini-kicker">LOISEL · INTERACTIVE LEARNING LAB</span><h2 id="sim-title">Interactive Simulations.</h2><p>Change a variable, predict the result, and explore how a concept works in two or three dimensions.</p><small>Curated mathematical models · local browser processing · no AI API fees</small></div></header>
-      <section class="glass brain-panel sim-lab">
-        <label class="sim-picker">Choose a simulation<select id="sim-select"><option value="projectile">Projectile motion · 2D</option><option value="pendulum">Simple pendulum · 2D</option><option value="orbit">Planetary orbit · 3D</option><option value="cube">3D coordinate rotation</option></select></label>
-        <div class="sim-layout"><div class="sim-visual"><h3 id="sim-model-title"></h3><svg id="sim-scene" viewBox="0 0 520 320" role="img" aria-labelledby="sim-model-title sim-description"></svg><p id="sim-description" class="muted"></p></div>
-        <div class="sim-settings"><h3>Experiment controls</h3><div id="sim-controls"></div><div class="sim-buttons"><button type="button" id="sim-play" class="cta" aria-pressed="false">Play</button><button type="button" id="sim-step" class="soft-button">Step</button><button type="button" id="sim-reset" class="soft-button">Reset</button></div><p id="sim-time"></p><dl id="sim-metrics"></dl></div></div>
-        <p id="sim-status" role="status" aria-live="polite"></p>
+    <section id="chat-view" class="brain-view hidden" aria-labelledby="loisel-ai-title">
+      <header class="glass brain-hero"><div class="brain-orb" aria-hidden="true">✦</div><div><span class="mini-kicker">NOTEWAVE · YOUR AI COMPANION</span><h2 id="loisel-ai-title">Loisel AI.</h2><p>Ask anything, explore ideas, learn a concept or continue a conversation.</p><small>Local AI · no API key · answers can be wrong</small></div></header>
+      <section class="glass brain-panel loisel-chat-panel" aria-label="Conversation with Loisel AI">
+        <div class="loisel-chat-toolbar"><label for="loisel-model">AI engine<select id="loisel-model"><option value="auto">Qwen 0.5B · automatic device selection</option><option value="cpu">Qwen 0.5B · CPU</option><option value="lite">Lightweight FLAN-T5 · CPU</option></select></label><button type="button" class="soft-button" id="loisel-clear">New chat</button></div>
+        <p class="muted loisel-chat-hint">First AI question downloads model files (potentially hundreds of MB). Your messages stay on this device; history is kept in this tab only. General knowledge is not live web search.</p>
+        <div id="loisel-messages" role="log" aria-live="polite" aria-label="Conversation" tabindex="0"></div>
+        <div class="loisel-suggestions" id="loisel-suggestions"><button type="button" class="soft-button" data-loisel-prompt="Explain machine learning in simple terms.">Explain machine learning</button><button type="button" class="soft-button" data-loisel-prompt="Help me plan a study session.">Plan a study session</button><button type="button" class="soft-button" data-loisel-prompt="Explain binary search with an example.">Understand binary search</button></div>
+        <form id="loisel-chat-form"><label for="loisel-question" class="loisel-input-label">Message Loisel</label><div class="loisel-composer"><textarea id="loisel-question" rows="2" maxlength="2000" placeholder="Ask Loisel anything…" required></textarea><button type="submit" id="loisel-send" class="cta">Send ↗</button><button type="button" id="loisel-stop" class="soft-button hidden">Stop</button></div></form>
+        <p id="loisel-chat-status" role="status" aria-live="polite">Ready. Ask your first question.</p>
       </section>
-      <section class="glass brain-panel"><h3>Understand the model</h3><p id="sim-explanation"></p><p id="sim-formula" class="sim-formula"></p><h3>Try this experiment</h3><p id="sim-challenge"></p><p id="sim-limits" class="muted"></p></section>
     </section>
     <div id="main-view" class="hidden">
       <div class="flow-line" aria-label="Workflow"><div><span>01</span> CAPTURE</div><i></i><div><span>02</span> UNDERSTAND</div><i></i><div><span>03</span> LEARN</div></div>
@@ -281,9 +282,9 @@
 
 <script type="module" src="./app.js"></script>
 <script type="module" src="./digital-brain.js"></script>
-<script type="module" src="./simulations.js"></script>
+<script type="module" src="./loisel-ai-chat.js"></script>
 <script type="module" src="./quiz-hub.js"></script>
-<!-- Standalone chat retired; Digital Brain replaces it. -->
+<!-- Loisel AI conversation is independent of Digital Brain. -->
 <script type="module" src="./enterprise-ui.js"></script>
 <script type="module" src="./theme.js"></script>
 <script type="module" src="./account-link.js"></script>
