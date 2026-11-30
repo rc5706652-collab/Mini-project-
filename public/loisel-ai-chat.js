@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),log=$("loisel-messages"),input=$("loisel
 let history=[],worker=null,active=null,serial=0;
 function status(s){$("loisel-chat-status").textContent=s;}
 function message(role,value){const item=document.createElement("article");item.className="loisel-message loisel-"+role;const who=document.createElement("strong"),body=document.createElement("p");who.textContent=role==="user"?"You":"Loisel AI";body.textContent=value;item.append(who,body);log.append(item);while(log.children.length>41)log.firstElementChild.remove();log.scrollTop=log.scrollHeight;return body;}
-function busy(on){input.disabled=on;send.disabled=on;mode.disabled=on;stop.classList.toggle("hidden",!on);for(const b of $("loisel-suggestions").querySelectorAll("button"))b.disabled=on;form.setAttribute("aria-busy",String(on));}
+function busy(on){input.disabled=on;send.disabled=on;send.classList.toggle("hidden",on);mode.disabled=on;stop.classList.toggle("hidden",!on);for(const b of $("loisel-suggestions").querySelectorAll("button"))b.disabled=on;form.setAttribute("aria-busy",String(on));}
 function release(){worker?.terminate();worker=null;}
 function cancel(reason="Stopped. You can ask again."){if(active){clearTimeout(active.timer);active.body.textContent=reason;input.value=active.question;active=null;}serial++;release();busy(false);status(reason);}
 function fail(id,reason){if(active?.id!==id)return;clearTimeout(active.timer);active.body.textContent="I couldn't generate a reply. "+reason;input.value=active.question;active=null;release();busy(false);status("Try again, switch to CPU or choose the lightweight model.");}
