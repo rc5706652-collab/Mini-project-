@@ -4,7 +4,7 @@ import {addSource,addAttempt,summarizeBrain,readBrain,storageKey,emptyBrain} fro
 const $=id=>document.getElementById(id),profile=readProfile();
 let brain=profile?readBrain(localStorage,profile.name):emptyBrain();
 const node=(tag,text,cls)=>{const el=document.createElement(tag);el.textContent=text;if(cls)el.className=cls;return el;};
-function persist(next){if(!profile){$("brain-status").textContent="Sign in to keep your learning record.";return;}try{localStorage.setItem(storageKey(profile.name),JSON.stringify(next));brain=next;$("brain-status").textContent="Learning memory saved on this browser.";}catch{$("brain-status").textContent="Storage unavailable. Previous learning record retained.";}render();}
+function persist(next){if(!profile){$("brain-status").textContent="Sign in to keep your learning record.";return;}try{localStorage.setItem(storageKey(profile.name),JSON.stringify(next));brain=next;$("brain-status").textContent="Learning memory saved on this browser.";}catch{$("brain-status").textContent="Storage unavailable. Previous learning record retained.";}render();document.dispatchEvent(new Event("notewave:brain-updated"));}
 function source(d){const text=d?.text||d?.notes?.transcript;if(!text)return;const n=d.notes||createNotes(text);persist(addSource(brain,{text,title:d.title||n?.title,keywords:n?.keywords||[],kind:d.kind||"Lecture"}));}
 document.addEventListener("notewave:notes-ready",e=>source({notes:e.detail?.notes}));
 document.addEventListener("notewave:brain-source",e=>source(e.detail));
