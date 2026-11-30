@@ -1,7 +1,9 @@
 // IndexedDB document library; audio is never persisted or synced.
-const DB="notewave-knowledge-v1",STORE="sessions",LEGACY="notewave-history-v1";
+import {currentLibraryKeys,LEGACY_DB,LEGACY_HISTORY,readHistory,mergeSessions} from "./library-core.js";
+const STORE="sessions",keys=currentLibraryKeys(),DB=keys?.db;
 let opening=null;
 async function database(){
+ if(!DB)throw Error("Sign in to use your library");
  if(!globalThis.indexedDB)throw Error("IndexedDB is unavailable");
  if(!opening)opening=new Promise((resolve,reject)=>{
   const req=indexedDB.open(DB,1);
@@ -36,11 +38,22 @@ export async function listSessions(){
  return rows.filter(x=>x?.notes?.transcript).sort((a,b)=>String(b.created).localeCompare(String(a.created)));
 }
 export async function migrateLegacy(){
- let old=[];
- try{const list=JSON.parse(localStorage.getItem(LEGACY)||"[]");if(Array.isArray(list))old=list;}catch{}
+ const old=readHistory(localStorage,keys?.history);
  const present=new Set((await listSessions()).map(x=>String(x.id)));
  for(const session of old)if(session?.id&&session?.notes?.transcript&&!present.has(String(session.id)))await saveSession(session);
  return listSessions();
+}
+// Old shared storage is never automatically assigned to any profile.
+export async function importLegacySessions(){
+ if(!keys)throw Error("Sign in before importing notes.");
+ let oldDb=[];
+ if(globalThis.indexedDB){
+  const db=await new Promise((resolve,reject)=>{const request=indexedDB.open(LEGACY_DB,1);request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains(STORE))request.result.createObjectStore(STORE,{keyPath:"id"});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);request.onblocked=()=>reject(Error("Close other tabs to read the old library."));});
+  try{oldDb=await result(db.transaction(STORE,"readonly").objectStore(STORE).getAll());}finally{db.close();}
+ }
+ const rows=mergeSessions(oldDb,readHistory(localStorage,LEGACY_HISTORY)),present=new Set((await listSessions()).map(x=>x.id));let imported=0;
+ for(const row of rows)if(!present.has(row.id)){await saveSession(row);imported++;}
+ return {imported,rows:await listSessions()};
 }
 export function searchSessions(query,items,limit=40){
  const terms=String(query||"").toLocaleLowerCase().match(/[\p{L}\p{N}]{2,}/gu)||[];

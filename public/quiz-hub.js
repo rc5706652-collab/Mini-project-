@@ -3,6 +3,8 @@
 // concepts are derived from the actual lecture content only.
 import {buildLectureQuiz,diagnoseQuiz,lessonSearchUrl} from "./lecture-quiz-core.js";
 import {LANGUAGE_LABELS} from "./speech-languages.js";
+import {profileHistory,mergeSessions} from "./library-core.js";
+import {listSessions} from "./memory.js";
 import {extractLecturePdf,pageForEvidence,validateLecturePdf} from "./pdf-lecture.js";
 const $=id=>document.getElementById(id);
 const create=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;};
@@ -31,13 +33,15 @@ document.addEventListener("notewave:notes-ready",event=>{
  refreshLectures();
 });
 document.addEventListener("notewave:notes-reset",()=>{current=null;refreshLectures();});
-function refreshLectures(){
+let libraryRows=[],refreshToken=0;
+async function refreshLectures(){
+ const token=++refreshToken;
+ libraryRows=mergeSessions(profileHistory(),await listSessions().catch(()=>[]));
+ if(token!==refreshToken)return;
  const dropdown=$("quiz-lecture"),old=dropdown.value;
  dropdown.replaceChildren(new Option("Choose a lecture…",""));
  if(current?.transcript)dropdown.add(new Option("Current recording · "+current.title.slice(0,45),"current"));
- let history=[];
- try{history=JSON.parse(localStorage.getItem("notewave-history-v1")||"[]");}catch{}
- for(const item of history.filter(x=>x?.notes?.transcript).slice(0,12)){
+ for(const item of libraryRows){
   dropdown.add(new Option("Saved · "+String(item.notes.title||item.source).slice(0,48),"saved:"+item.id));
  }
  dropdown.add(new Option("Paste my own lecture text","paste"));
@@ -105,9 +109,7 @@ function lecture(){
   return {text:current.transcript,title:current.title,language:current.outputLanguage||"en"};
  }
  if(value.startsWith("saved:")){
-  let rows=[];
-  try{rows=JSON.parse(localStorage.getItem("notewave-history-v1")||"[]");}catch{}
-  const selected=rows.find(x=>String(x.id)===value.slice(6));
+  const selected=libraryRows.find(x=>String(x.id)===value.slice(6));
   if(selected?.notes?.transcript){
    return {text:selected.notes.transcript,title:selected.notes.title||selected.source,language:selected.language||"en"};
   }

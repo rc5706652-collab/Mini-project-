@@ -1,5 +1,7 @@
 import {readProfile} from "./account-core.js";
 import {createNotes} from "./notes.js";
+import {profileHistory,mergeSessions} from "./library-core.js";
+import {listSessions} from "./memory.js";
 import {addSource,addAttempt,summarizeBrain,readBrain,storageKey,emptyBrain} from "./digital-brain-core.js";
 const $=id=>document.getElementById(id),profile=readProfile();
 let brain=profile?readBrain(localStorage,profile.name):emptyBrain();
@@ -9,7 +11,7 @@ function source(d){const text=d?.text||d?.notes?.transcript;if(!text)return;cons
 document.addEventListener("notewave:notes-ready",e=>source({notes:e.detail?.notes}));
 document.addEventListener("notewave:brain-source",e=>source(e.detail));
 document.addEventListener("notewave:brain-quiz",e=>{const d=e.detail;if(!d?.source?.text)return;const n=createNotes(d.source.text);persist(addAttempt(brain,{...d,source:{...d.source,keywords:n?.keywords||[]}}));});
-$("brain-import").onclick=()=>{if(!confirm("Import notes from the shared browser library? Only continue if these notes belong to you."))return;try{const rows=JSON.parse(localStorage.getItem("notewave-history-v1")||"[]");let next=brain;for(const item of rows){const n=item?.notes;if(n?.transcript)next=addSource(next,{text:n.transcript,title:n.title,keywords:n.keywords||[],kind:"Library"});}persist(next);}catch{$("brain-status").textContent="Unable to read existing library.";}};
+$("brain-import").onclick=async()=>{if(!confirm("Import notes from your current local profile library?"))return;try{const rows=mergeSessions(profileHistory(),await listSessions().catch(()=>[]));let next=brain;for(const item of rows){const n=item?.notes;if(n?.transcript)next=addSource(next,{text:n.transcript,title:n.title,keywords:n.keywords||[],kind:"Library"});}persist(next);}catch{$("brain-status").textContent="Unable to read existing library.";}};
 $("brain-reset").onclick=()=>{if(confirm("Reset this profile’s learning history? Your saved notes will remain."))persist(emptyBrain());};
 $("brain-practise").onclick=()=>$("nav-quiz").click();
 function list(id,rows,empty,fn){const el=$(id);el.replaceChildren();if(!rows.length)el.append(node("p",empty,"muted"));else rows.forEach(r=>el.append(fn(r)));}

@@ -19,7 +19,8 @@ self.onmessage=async({data})=>{
   let engine=mode==="lite"?"lite":mode==="auto"&&self.navigator?.gpu?"gpu":"cpu",pipe;
   try{pipe=await load(engine,id);}catch(e){if(engine!=="gpu")throw e;post(id,"stage",{message:"WebGPU unavailable; trying local CPU instead…"});engine="cpu";pipe=await load(engine,id);}
   post(id,"stage",{message:"Loisel is thinking on your device…"});
-  const output=engine==="lite"?await pipe(litePrompt(messages),{max_new_tokens:180,do_sample:false}):await pipe(messages,{max_new_tokens:256,do_sample:false});
+  const generate=()=>engine==="lite"?pipe(litePrompt(messages),{max_new_tokens:180,do_sample:false}):pipe(messages,{max_new_tokens:256,do_sample:false});
+  let output;try{output=await generate();}catch(e){if(engine!=="gpu")throw e;post(id,"stage",{message:"WebGPU inference failed; trying local CPU…"});engine="cpu";pipe=await load(engine,id);output=await generate();}
   const generated=output?.[0]?.generated_text;
   const answer=cleanReply(Array.isArray(generated)?generated.at(-1)?.content:generated);
   if(!answer)throw Error("The model returned an empty answer.");

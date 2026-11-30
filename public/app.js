@@ -1,4 +1,6 @@
 import { createNotes, toMarkdown } from "./notes.js";
+import {currentLibraryKeys,profileHistory,mergeSessions} from "./library-core.js";
+import {importLegacySessions} from "./memory.js";
 import { createLearningStudio } from "./learning-ui.js";
 import { formatTime } from "./study.js";
 import { createAdvancedStudio } from "./advanced-ui.js";
@@ -71,15 +73,14 @@ const alchemy=(()=>{
   return {start,complete,reset,setProgress};
 })();
 
-const STORE="notewave-history-v1";
-let saved=[];
-try{const data=JSON.parse(localStorage.getItem(STORE)||"[]");if(Array.isArray(data))saved=data.filter(item=>item?.notes?.transcript).slice(0,12);}catch{}
+const STORE=currentLibraryKeys()?.history;
+let saved=profileHistory().slice(0,12);
 const advancedPromise=createAdvancedStudio({
  openSaved:item=>renderNotes(item.notes,item.source,item.segments||[]),
- onDelete:id=>{saved=saved.filter(entry=>entry.id!==id);persist();renderSaved();}
+ onDelete:id=>{const previous=saved;saved=saved.filter(entry=>entry.id!==id);if(!persist()){saved=previous;throw Error("Could not update the recent notes list.");}renderSaved();}
 }).then(suite=>{suite.init();return suite;}).catch(error=>{console.warn("Advanced studio unavailable",error);return null;});
 function persist(){
-  try{localStorage.setItem(STORE,JSON.stringify(saved));return true;}
+  try{if(!STORE)throw Error("Sign in first.");localStorage.setItem(STORE,JSON.stringify(saved));return true;}
   catch{error("Browser storage is full or unavailable. Download your notes instead.");return false;}
 }
 function error(message){
@@ -450,11 +451,9 @@ $("export").addEventListener("click",()=>{
 $("print").addEventListener("click",()=>window.print());
 $("save").addEventListener("click",()=>{
   if(!state.notes)return;
-  const session={id:String(Date.now()),source:state.source,notes:state.notes,segments:state.segments,language:$("audio-language")?.value||"en",created:new Date().toISOString()};
-  saved.unshift(session);
-  advancedPromise.then(suite=>suite?.save(session));
-  saved=saved.slice(0,12);
-  if(persist()){put("save","✓ Saved");renderSaved();}
+  const session={id:globalThis.crypto?.randomUUID?.()||String(Date.now())+"-"+Math.random().toString(36).slice(2),source:state.source,notes:state.notes,segments:state.segments,language:$("audio-language")?.value||"en",created:new Date().toISOString()};
+  const previous=saved;saved=[session,...saved].slice(0,12);
+  if(persist()){put("save","✓ Saved");renderSaved();advancedPromise.then(suite=>suite?.save(session));}else saved=previous;
 });
 function renderSaved(){
   put("count",saved.length);$("recent").replaceChildren();$("saved-list").replaceChildren();
@@ -470,7 +469,7 @@ function renderSaved(){
     const h=document.createElement("h3");h.textContent=item.notes.title;
     const p=document.createElement("p");p.textContent=new Date(item.created).toLocaleDateString()+" · "+(item.notes.wordCount||0)+" words";
     const open=document.createElement("button");open.textContent="Open";open.onclick=()=>renderNotes(item.notes,item.source,item.segments||[]);
-    const remove=document.createElement("button");remove.textContent="Delete";remove.onclick=()=>{saved=saved.filter(row=>row.id!==item.id);persist();renderSaved();advancedPromise.then(suite=>suite?.remove(item.id));};
+    const remove=document.createElement("button");remove.textContent="Delete";remove.onclick=()=>{const previous=saved;saved=saved.filter(row=>row.id!==item.id);if(persist()){renderSaved();advancedPromise.then(suite=>suite?.remove(item.id));}else saved=previous;};
     card.append(h,p,open,remove);$("saved-list").append(card);
   }
 }
@@ -506,6 +505,7 @@ $("nav-saved").addEventListener("click",()=>{
   window.scrollTo({top:0,behavior:"smooth"});
 });
 $("clear").addEventListener("click",()=>{
-  if(confirm("Delete every saved note from this browser, including Knowledge Memory?")){saved=[];persist();renderSaved();advancedPromise.then(suite=>suite?.clear());}
+  if(confirm("Delete every saved note in this local profile, including Knowledge Memory?")){const previous=saved;saved=[];if(persist()){renderSaved();advancedPromise.then(suite=>suite?.clear());}else saved=previous;}
 });
+$("library-import-legacy").onclick=async()=>{if(!confirm("Old notes were shared across browser profiles. Import only if these notes belong to you. The original shared archive will be preserved."))return;const button=$("library-import-legacy"),status=$("library-import-status");button.disabled=true;try{const imported=await importLegacySessions();const previous=saved;saved=mergeSessions(saved,imported.rows).slice(0,12);if(!persist())saved=previous;renderSaved();await (await advancedPromise)?.refreshMemory();status.textContent=imported.imported+" archived note(s) imported. Original archive retained.";}catch(e){status.textContent="Could not import the archive: "+e.message;}finally{button.disabled=false;}};
 renderSaved();
