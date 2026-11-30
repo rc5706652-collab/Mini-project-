@@ -6,4 +6,3 @@
 .nw-enterprise #brain-title{color:var(--nw-foreground)}
 @media print{#brain-view{display:none!important}}
 
-.nw-enterprise #revision-view{max-width:1120px;margin:0 auto;padding:clamp(18px,4vw,48px) 0;color:var(--nw-foreground)}.revision-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.revision-actions button{min-height:44px}.revision-row small{display:block;margin:6px 0}.revision-row details{margin:10px 0}.revision-row summary{cursor:pointer}@media print{#revision-view{display:none!important}}

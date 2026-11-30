@@ -238,6 +238,6 @@ The previous large translation worker is retained in the repository for compatib
 
 The standalone chat workspace is retired. Digital Brain records distinct lecture sources, keywords and submitted Quiz Studio attempts in profile-scoped browser storage. Accuracy uses answered questions only. Revision missions prioritize observed mistakes, then untested concepts. The older shared browser library can be imported explicitly. Reset removes only Digital Brain history. No cloud AI, database or paid API is required. Practice evidence is not a formal assessment. Legacy chat files remain unmounted for rollback.
 
-## Smart Revision
+## Interactive Simulations
 
-Smart Revision replaces Voice Viva in the workspace. It uses profile-local Digital Brain history to prioritize missed, skipped and untested concepts, show stored evidence, and schedule self-reported reviews at 1, 3 and 7 day intervals. Reviewing never modifies quiz scores. Previous Viva history is preserved and the old route redirects to revision. Quiz Studio retains PDF upload. No paid API or server storage is added.
+Replaces the standalone Smart Revision workspace. Digital Brain history and Quiz Studio remain intact. Four curated local mathematical models: projectile motion, small-angle pendulum, circular planetary orbit with 3D camera, and rigid 3D cube rotation. Each provides variable sliders, play/pause, manual stepping, reset, live numerical measurements, explanations and model limitations. The 3D views use orthographic projection of real spatial coordinates, not WebGL or remote AI. No arbitrary PDF-to-simulation generation is claimed. Prior revision records are left untouched and retired source files remain unmounted for rollback.

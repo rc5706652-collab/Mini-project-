@@ -45,6 +45,7 @@
   <link rel="stylesheet" href="./reference-palette.css">
   <link rel="stylesheet" href="./loisel.css">
   <link rel="stylesheet" href="./loisel-experience.css">
+  <link rel="stylesheet" href="./simulations.css">
 </head>
 <body class="nw-enterprise">
 <div class="aurora aurora-one" aria-hidden="true"></div><div class="aurora aurora-two" aria-hidden="true"></div>
@@ -58,7 +59,7 @@
     <button class="side-link" id="nav-brain"><span class="side-icon">✧</span> Loisel Digital Brain</button>
     <button class="side-link" id="nav-saved"><span class="side-icon">▤</span> My library <span id="count" class="count">0</span></button>
     <button class="side-link" id="nav-quiz"><span class="side-icon">◇</span> Quiz studio</button>
-    <button class="side-link" id="nav-revision"><span class="side-icon">◉</span> Smart Revision</button>
+    <button class="side-link" id="nav-simulations"><span class="side-icon">◇</span> Interactive Simulations</button>
     <a class="side-link" href="./account.html" id="nav-account"><span class="side-icon">◉</span> Account</a>
     <button class="side-link" id="nav-session"><span class="side-icon">＋</span> New session</button>
     <div class="nav-kicker nav-gap">RECENT SESSIONS</div>
@@ -109,19 +110,21 @@
     <section id="brain-view" class="brain-view hidden" aria-labelledby="brain-title">
       <header class="glass brain-hero"><div class="brain-orb" aria-hidden="true">✦</div><div><span class="mini-kicker">LOISEL · PERSONAL LEARNING INTELLIGENCE</span><h2 id="brain-title">Your Digital Brain.</h2><p>Every lecture builds knowledge. Every quiz reveals what to practise next.</p><small>Private, browser-local learning record · no paid AI API</small></div></header>
       <div id="brain-stats" class="brain-stats" aria-label="Learning statistics"></div>
-      <section class="glass brain-panel"><h3>Today's revision mission</h3><div id="brain-mission"></div><button type="button" id="brain-practise" class="cta">Open Quiz Studio ↗</button> <button type="button" id="brain-revision" class="soft-button">Open Smart Revision ↗</button></section>
+      <section class="glass brain-panel"><h3>Today's revision mission</h3><div id="brain-mission"></div><button type="button" id="brain-practise" class="cta">Open Quiz Studio ↗</button></section>
       <section class="glass brain-panel"><h3>Concept mastery</h3><p class="muted">Practice accuracy, not exam predictions. Unanswered questions are tracked separately.</p><div id="brain-concepts"></div></section>
       <section class="glass brain-panel"><h3>Knowledge memory</h3><p class="muted">Distinct lecture sources and key concepts. Import existing browser-library notes only if they belong to you.</p><div id="brain-sources"></div><button type="button" id="brain-import" class="soft-button">Import my library</button></section>
       <section class="glass brain-panel"><h3>Recent practice attempts</h3><div id="brain-attempts"></div></section>
       <p id="brain-status" role="status" aria-live="polite"></p><button id="brain-reset" type="button" class="soft-button">Reset my Digital Brain</button>
     </section>
-    <section id="revision-view" class="brain-view hidden" aria-labelledby="revision-title">
-      <header class="glass brain-hero"><div class="brain-orb" aria-hidden="true">◉</div><div><span class="mini-kicker">LOISEL · SPACED REVISION</span><h2 id="revision-title">Smart Revision.</h2><p>Know what to review today, revisit lecture evidence, and build a consistent study habit.</p><small>Based on your actual practice history · private, browser-local</small></div></header>
-      <div id="revision-stats" class="brain-stats" aria-label="Revision statistics"></div>
-      <section class="glass brain-panel"><h3>Today's revision queue</h3><p class="muted">Missed and skipped concepts come first. Reviewing a concept schedules a revisit; it does not change your quiz score.</p><div id="revision-due" aria-live="polite"></div></section>
-      <section class="glass brain-panel"><h3>Upcoming reviews</h3><div id="revision-upcoming"></div></section>
-      <section class="glass brain-panel"><h3>Continue learning</h3><p>Complete a quiz or import your lecture notes into Digital Brain to build your revision queue.</p><button type="button" class="cta" id="revision-quiz">Open Quiz Studio ↗</button> <button type="button" class="soft-button" id="revision-brain">Open Digital Brain ↗</button></section>
-      <p id="revision-status" role="status" aria-live="polite"></p>
+    <section id="simulations-view" class="brain-view hidden" aria-labelledby="sim-title">
+      <header class="glass brain-hero"><div class="brain-orb" aria-hidden="true">◇</div><div><span class="mini-kicker">LOISEL · INTERACTIVE LEARNING LAB</span><h2 id="sim-title">Interactive Simulations.</h2><p>Change a variable, predict the result, and explore how a concept works in two or three dimensions.</p><small>Curated mathematical models · local browser processing · no AI API fees</small></div></header>
+      <section class="glass brain-panel sim-lab">
+        <label class="sim-picker">Choose a simulation<select id="sim-select"><option value="projectile">Projectile motion · 2D</option><option value="pendulum">Simple pendulum · 2D</option><option value="orbit">Planetary orbit · 3D</option><option value="cube">3D coordinate rotation</option></select></label>
+        <div class="sim-layout"><div class="sim-visual"><h3 id="sim-model-title"></h3><svg id="sim-scene" viewBox="0 0 520 320" role="img" aria-labelledby="sim-model-title sim-description"></svg><p id="sim-description" class="muted"></p></div>
+        <div class="sim-settings"><h3>Experiment controls</h3><div id="sim-controls"></div><div class="sim-buttons"><button type="button" id="sim-play" class="cta" aria-pressed="false">Play</button><button type="button" id="sim-step" class="soft-button">Step</button><button type="button" id="sim-reset" class="soft-button">Reset</button></div><p id="sim-time"></p><dl id="sim-metrics"></dl></div></div>
+        <p id="sim-status" role="status" aria-live="polite"></p>
+      </section>
+      <section class="glass brain-panel"><h3>Understand the model</h3><p id="sim-explanation"></p><p id="sim-formula" class="sim-formula"></p><h3>Try this experiment</h3><p id="sim-challenge"></p><p id="sim-limits" class="muted"></p></section>
     </section>
     <div id="main-view" class="hidden">
       <div class="flow-line" aria-label="Workflow"><div><span>01</span> CAPTURE</div><i></i><div><span>02</span> UNDERSTAND</div><i></i><div><span>03</span> LEARN</div></div>
@@ -253,7 +256,7 @@
             <p id="quiz-pdf-info" role="status" aria-live="polite">Only PDFs with selectable text are supported. Scanned/image-only PDFs need OCR first.</p>
           </div>
           <p class="muted tiny">Questions use only information in your selected lecture. A topic must appear in the lecture for a topic-focused quiz. This assessment reflects one practice attempt, not a diagnosis of ability.</p>
-          <div class="quiz-hub-actions"><button type="submit" id="quiz-build" class="cta">◇ Generate lecture quiz ↗</button><button type="button" id="quiz-go-studio" class="soft-button">← Back to Studio</button><button type="button" id="quiz-revision" class="soft-button">Open Smart Revision ↗</button></div>
+          <div class="quiz-hub-actions"><button type="submit" id="quiz-build" class="cta">◇ Generate lecture quiz ↗</button><button type="button" id="quiz-go-studio" class="soft-button">← Back to Studio</button></div>
         </form>
         <p id="quiz-hub-status" role="status" aria-live="polite">Choose a current recording, saved lecture, PDF or pasted text to begin.</p>
       </section>
@@ -278,7 +281,7 @@
 
 <script type="module" src="./app.js"></script>
 <script type="module" src="./digital-brain.js"></script>
-<script type="module" src="./smart-revision.js"></script>
+<script type="module" src="./simulations.js"></script>
 <script type="module" src="./quiz-hub.js"></script>
 <!-- Standalone chat retired; Digital Brain replaces it. -->
 <script type="module" src="./enterprise-ui.js"></script>

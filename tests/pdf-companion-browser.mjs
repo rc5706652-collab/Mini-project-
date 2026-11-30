@@ -102,9 +102,10 @@ async function testFlow(browser,{mobile=false,mockPDF=false}={}){
   await page.locator("#quiz-pdf-clear").click();
   assert.ok(await page.locator("#quiz-pdf-ask").isDisabled());
   await page.locator("#workspace-menu").click();
-  await page.locator("#nav-revision").click();
-  assert.ok(await page.locator("#revision-view").isVisible());
-  assert.match(await page.locator("#revision-due").innerText(),/solar/i);
+  await page.locator("#nav-simulations").click();
+  assert.ok(await page.locator("#simulations-view").isVisible());
+  assert.match(await page.locator("#sim-model-title").innerText(),/Projectile/);
+  assert.equal(await page.locator("#nav-revision").count(),0);
   assert.equal(await page.locator("#nav-viva").count(),0);
   const dimension=await page.evaluate(()=>({
    scroll:document.documentElement.scrollWidth,

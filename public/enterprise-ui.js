@@ -138,13 +138,13 @@ function buildShell(){
  document.addEventListener("keydown",event=>{
   if(event.metaKey||event.ctrlKey||event.altKey||dialog.open)return;
   if(event.target?.closest?.("input,textarea,select,[contenteditable]"))return;
-  const keys={s:"studio",n:"new",l:"library",g:"galaxy",q:"quiz-studio",t:"tutor",h:"home",b:"brain",v:"revision",r:"revision"};
+  const keys={s:"studio",n:"new",l:"library",g:"galaxy",q:"quiz-studio",t:"tutor",h:"home",b:"brain",i:"simulations"};
   const cmd=keys[event.key.toLowerCase()];
   if(cmd){event.preventDefault();execute(cmd);}
  });
 }
 function execute(key){
- const targets={home:"nav-home",studio:"nav-new",brain:"nav-brain",revision:"nav-revision",library:"nav-saved"};
+ const targets={home:"nav-home",studio:"nav-new",brain:"nav-brain",simulations:"nav-simulations",library:"nav-saved"};
  if(targets[key]){
   $(targets[key])?.click();
  }else if(key==="new"){
@@ -185,9 +185,9 @@ function updateDock(){
 const workspaceViews={
  home:{id:"home-view",nav:"nav-home",label:"Home"},studio:{id:"main-view",nav:"nav-new",label:"AI studio"},
  brain:{id:"brain-view",nav:"nav-brain",label:"Loisel Digital Brain"},library:{id:"saved-panel",nav:"nav-saved",label:"My library"},
- "quiz-studio":{id:"quiz-hub-view",nav:"nav-quiz",label:"Quiz studio"},revision:{id:"revision-view",nav:"nav-revision",label:"Smart Revision"}
+ "quiz-studio":{id:"quiz-hub-view",nav:"nav-quiz",label:"Quiz studio"},simulations:{id:"simulations-view",nav:"nav-simulations",label:"Interactive Simulations"}
 };
-function routeFromLocation(){const hash=location.hash.slice(1);if(hash==="chat")return "brain";if(hash==="viva")return "revision";return hash==="create-panel"?"studio":Object.hasOwn(workspaceViews,hash)?hash:"home";}
+function routeFromLocation(){const hash=location.hash.slice(1);if(hash==="chat")return "brain";if(hash==="viva"||hash==="revision")return "brain";return hash==="create-panel"?"studio":Object.hasOwn(workspaceViews,hash)?hash:"home";}
 function showWorkspace(view){
  if(!Object.hasOwn(workspaceViews,view))return;
  const changed=lastView!==view;lastView=view;document.body.dataset.workspaceView=view;
@@ -230,7 +230,7 @@ function workspaceNavigation(){
  $("nav-home").addEventListener("click",()=>showWorkspace("home"));
  sidebar.querySelector(".brand")?.addEventListener("click",event=>{event.preventDefault();showWorkspace("home");close();});
  $("nav-brain").addEventListener("click",()=>showWorkspace("brain"));
- $("nav-revision").addEventListener("click",()=>showWorkspace("revision"));
+ $("nav-simulations").addEventListener("click",()=>showWorkspace("simulations"));
  $("nav-session").addEventListener("click",()=>$("top-create").click());
  for(const [id,view] of [["home-start","studio"],["home-brain","brain"]])$(id).addEventListener("click",event=>{event.preventDefault();execute(view);});
  document.addEventListener("notewave:workspace-view",event=>showWorkspace(event.detail.view));
