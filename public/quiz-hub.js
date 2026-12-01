@@ -194,6 +194,7 @@ $("quiz-submit").addEventListener("click",()=>{
   item.append(create("p","","Correct answer: "+question.answer+". Your answer: "+(result.selected||"Not answered")+"."));
   item.append(create("blockquote","",question.evidence));
   if(quizPages.length){const page=pageForEvidence(quizPages,question.evidence);item.append(create("small","quiz-pdf-citation",page?"📄 "+sourceTitle+" · Page "+page:"📄 Extracted from "+sourceTitle));}
+  if(!result.correct)item.append(create("p","quiz-hub-explain","Review the cited lecture passage: "+question.answer+" is the missing key term. Revisit this concept before trying again."));
   details.append(item);
  }
  $("quiz-submit").classList.add("hidden");

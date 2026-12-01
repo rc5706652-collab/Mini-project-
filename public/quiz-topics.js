@@ -1,7 +1,7 @@
 // Source-derived, deterministic topic labels. No external inference or invented video IDs.
 import {tokenize} from "./notes.js";
 const keyOf=value=>String(value||"").normalize("NFKC").toLocaleLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu," ").trim();
-const canonical=value=>keyOf(value).split(" ").map(w=>/^[a-z]{5,}s$/.test(w)&&!/(ss|us|is|ics)$/.test(w)?w.slice(0,-1):w).join(" ");
+const canonical=value=>keyOf(value).split(" ").map(w=>/^[a-z]{3,}ies$/.test(w)?w.slice(0,-3)+"y":/^[a-z]{5,}s$/.test(w)&&!/(ss|us|is|ics)$/.test(w)?w.slice(0,-1):w).join(" ");
 const generic=new Set(["introduction","overview","summary","conclusion","notes","lecture","chapter","unit","example","examples","definition","definitions"]);
 function label(value){return String(value||"").replace(/^\s*(?:#{1,6}\s+|[-*•]\s+|\d+(?:\.\d+)*[.)]\s*)/u,"").replace(/[\s:;.!?]+$/u,"").replace(/\s+/gu," ").trim().slice(0,100);}
 const verbs=/\b(?:is|are|was|were|has|have|can|could|may|might|will|would|should|must|uses?|used|works?|converts?|stores?|generates?|produces?|reduces?|increases?|decreases?|changes?|helps?|allows?|enables?|provides?|contains?|consists?|includes?|represents?|defines?|describes?|measures?|measured|transfers?|creates?|performs?|processes?|sorts?|searches?|operates?|requires?|depends?|applies?|moves?|flows?|occurs?|follows?|supports?|maintains?|manages?|controls?|calculates?|determines?|prevents?|protects?|connects?|removes?|returns?|compares?|splits?|divides?|selects?|executes?|runs?|schedules?|refers?)\b/i;
