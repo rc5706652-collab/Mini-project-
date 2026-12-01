@@ -86,7 +86,7 @@ async function testFlow(browser,{mobile=false,mockPDF=false}={}){
   await page.locator("#quiz-submit").click();
   await page.locator(".quiz-pdf-citation").first().waitFor({state:"visible"});
   assert.match(await page.locator(".quiz-pdf-citation").first().innerText(),/Page 1/);
-  assert.ok(await page.locator(".quiz-video-link").count()>0);
+  assert.ok(await page.locator(".quiz-video-link").count()>0);assert.ok(await page.locator(".quiz-topic-card").count()<=3);assert.equal(await page.locator(".quiz-hub-review .quiz-video-link").count(),0);
   await page.locator("#quiz-pdf-ask").click();
   assert.ok(await page.locator("#brain-view").isVisible());
   assert.equal(await page.locator("#main-view").isVisible(),false);
