@@ -39,7 +39,8 @@ async function quizScenario(browser,width,height){
   await page.locator("#quiz-submit").click();
   await page.locator("#quiz-hub-results h3").waitFor({state:"visible"});
   assert.ok(await page.locator(".quiz-hub-review").count()>=2);
-  assert.ok(await page.locator(".quiz-video-link").count()>=1,"weak topic should link to learning video search");
+  assert.ok(await page.locator(".quiz-video-link").count()>=1,"priority topic should link to learning video search");
+  assert.ok(await page.locator(".quiz-topic-card").count()<=3);assert.equal(await page.locator(".quiz-video-link").count(),await page.locator(".quiz-topic-card").count());assert.equal(await page.locator(".quiz-hub-review .quiz-video-link").count(),0);assert.equal(await page.locator(".quiz-question-review").getAttribute("open"),null);
   const urlString=await page.locator(".quiz-video-link").first().getAttribute("href");
   assert.ok(new URL(urlString).hostname==="www.youtube.com");
   if(width>=700)await page.locator("#workspace-menu").click();

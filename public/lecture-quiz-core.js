@@ -1,5 +1,6 @@
 import {makeQuiz,gradeQuiz} from "./quiz.js";
 import {createNotes,splitSentences,tokenize} from "./notes.js";
+import {assignReviewTopics,rankReviewTopics} from "./quiz-topics.js";
 export function focusLecture(transcript,topic=""){
  const source=String(transcript||"").trim(),needle=tokenize(topic).slice(0,8);
  if(!needle.length)return source;
@@ -22,7 +23,7 @@ export function buildLectureQuiz(transcript,{topic="",count=6}={}){
   }
  }
  if(!questions.length)return {error:"This lecture needs more readable facts for a reliable quiz. Try another topic or add more lecture text.",notes,questions:[]};
- return {error:null,notes,questions:questions.map(q=>({...q,topic:q.answer}))};
+ return {error:null,notes,questions:assignReviewTopics(questions.map(q=>({...q,topic:q.answer})),transcript,{focus:topic})};
 }
 // Short bullet lines and wrapped PDF text often lack the long sentences
 // required by makeQuiz. Keep answers and alternatives drawn from the lecture.
@@ -56,7 +57,7 @@ export function diagnoseQuiz(questions,answers){
   return {id:q.id,topic:q.topic||q.answer,question:q.question,evidence:q.evidence,expected:q.answer,selected:x.selected};
  });
  const mastered=graded.results.filter(x=>x.correct).map(x=>questions.find(q=>q.id===x.id).topic);
- return {...graded,weak,mastered,score:graded.total?Math.round(graded.correct/graded.total*100):0};
+ return {...graded,weak,mastered,reviewTopics:rankReviewTopics(questions,graded.results),score:graded.total?Math.round(graded.correct/graded.total*100):0};
 }
 export function lessonSearchUrl(topic,context="",lang="en"){
  const query=[String(topic).slice(0,75),String(context).slice(0,65),"tutorial explanation",lang==="hi"?"Hindi":lang==="kn"?"Kannada":lang==="te"?"Telugu":lang==="ta"?"Tamil":""].filter(Boolean).join(" ");

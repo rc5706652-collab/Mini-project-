@@ -245,3 +245,7 @@ Replaces the separate Interactive Simulations workspace; Digital Brain, Quiz Stu
 ## Production reliability and local-profile data isolation
 
 New notes and knowledge indexing use profile-specific localStorage keys and IndexedDB names. Quiz Studio and Digital Brain read the current profile library. Previously shared archives are retained, never automatically assigned to a profile; use Recover older saved notes from My library only if the archived notes belong to you. This is UI-level separation, not encryption, server authorization, cloud backup or sync. The deployment remains static and local-first. Local AI worker is released when leaving chat; failed GPU inference retries on CPU. Automated tests check profile separation and archive deduplication; real-device AI inference and browser storage recovery still need manual validation.
+
+## Topic-level Quiz Studio recommendations
+
+Quiz Studio groups question results by explicit lecture focus, source section headings, or source-derived subject phrases. Up to three priority topics appear after submission, with incorrect and unanswered counts kept separate and one YouTube topic-search link per topic. Incorrect topics rank before unassessed topics; correct-only topics are omitted. Individual answer evidence and PDF page citations remain available in an expandable review. Grouping is deterministic and approximate, not a semantic diagnosis; the links open YouTube search results, not verified individual videos. No API fees or new network services are introduced.
