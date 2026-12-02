@@ -13,14 +13,14 @@ self.onmessage=async({data})=>{
   const questions=[];
   for(let i=0;i<plan.batches.length;i++){
    const batch=plan.batches[i];let remaining=batch.count;
-   for(let attempt=0;attempt<2&&remaining>0;attempt++){
+   for(let attempt=0;attempt<Math.ceil(batch.count/3)+2&&remaining>0;attempt++){
     post("stage",{message:"Writing questions from PDF page "+batch.page+" · passage "+(i+1)+"/"+plan.batches.length+" · "+questions.length+" accepted"});
     const current={...batch,count:Math.min(remaining,3)};
     const messages=quizMessages(current,focus,questions.map(q=>q.question));
-    let out;const generate=()=>model(messages,{max_new_tokens:Math.min(1100,350*current.count+100),do_sample:false,repetition_penalty:1.08});
+    let out;const generate=()=>model(messages,{max_new_tokens:Math.min(1100,350*current.count+100),do_sample:attempt>0,...(attempt>0?{temperature:.5,top_p:.9}:{}),repetition_penalty:1.08});
     try{out=await generate();}catch(e){if(device!=="webgpu")throw e;await model.dispose?.();device="wasm";model=await load();out=await generate();}
     const generated=out?.[0]?.generated_text,raw=Array.isArray(generated)?generated.at(-1)?.content:generated;
-    const accepted=validatePdfQuestions(parseQuizResponse(raw),current,questions,remaining);
+    const accepted=validatePdfQuestions(parseQuizResponse(raw),current,questions,current.count);
     questions.push(...accepted);remaining-=accepted.length;
    }
   }
