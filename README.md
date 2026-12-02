@@ -268,3 +268,6 @@ Heading-based review: PDF questions resolve their verbatim evidence to the neare
 
 ## PDF quiz reliability hotfix
 The default PDF quiz path no longer requires local LLM inference or a model download. It uses deterministic, source-grounded fact questions, four distinct options, page evidence, duplicate filtering and section-heading-based weak-topic review. This is a rule-based generator, not ChatGPT-level semantic question authoring. The experimental local model files remain in the repository but are no longer invoked by PDF Quiz Studio. Browser tests exercise the real fast generator, not mocked AI responses.
+
+## YouTube recommendation simplification (current behavior)
+The Quiz Studio no longer asks for a YouTube API key or performs Data API requests. For each incorrectly answered section heading (or source concept if no heading is found), the results show one direct YouTube topic-search link. Correct and skipped-only topics have no links. The earlier optional API-based watch-link lookup is retired from the UI; links are search pages, not independently selected videos.
