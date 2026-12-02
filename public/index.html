@@ -256,8 +256,8 @@
             </div>
             <p id="quiz-pdf-info" role="status" aria-live="polite">Only PDFs with selectable text are supported. Scanned/image-only PDFs need OCR first.</p>
           </div>
-          <p class="muted tiny">Four-option concept questions use readable factual descriptions in your selected lecture, not missing-word grammar questions. If fewer reliable questions are available, the quiz is shorter. Video lesson searches are based on incorrectly answered concepts.</p>
-          <div class="quiz-hub-actions"><button type="submit" id="quiz-build" class="cta">◇ Generate lecture quiz ↗</button><button type="button" id="quiz-go-studio" class="soft-button">← Back to Studio</button></div>
+          <p class="muted tiny">PDF quizzes use a local AI model to write new comprehension questions from selected passages, with source-page validation and duplicate filtering. First use downloads about 1.2–1.8 GB of model weights; generation may be slow or unavailable on low-memory devices. No PDF content is sent to an AI server. Non-PDF lectures use the existing concept engine.</p>
+          <div class="quiz-hub-actions"><button type="submit" id="quiz-build" class="cta">◇ Generate lecture quiz ↗</button><button type="button" id="quiz-ai-cancel" class="soft-button hidden">Cancel AI generation</button><button type="button" id="quiz-go-studio" class="soft-button">← Back to Studio</button></div>
         </form>
         <p id="quiz-hub-status" role="status" aria-live="polite">Choose a current recording, saved lecture, PDF or pasted text to begin.</p>
       </section>

@@ -1,0 +1,30 @@
+// All PDF content and inference remain in the user's browser.
+import {pipeline,env} from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm";
+import {quizMessages,parseQuizResponse,validatePdfQuestions} from "./pdf-ai-quiz-core.js";
+env.allowLocalModels=false;
+const MODEL="onnx-community/Qwen2.5-1.5B-Instruct";
+let busy=false;
+self.onmessage=async({data})=>{
+ if(data?.type!=="generate"||busy)return;busy=true;
+ const {requestId,plan,focus}=data;const post=(type,extra={})=>self.postMessage({requestId,type,...extra});let model,device=self.navigator?.gpu?"webgpu":"wasm";
+ async function load(){post("stage",{message:"Loading the local quiz AI ("+device+"). First use downloads model files."});return pipeline("text-generation",MODEL,{device,dtype:device==="webgpu"?"q4f16":"q4",progress_callback:p=>{if(p.status==="progress"&&Number.isFinite(p.progress))post("progress",{progress:Math.round(p.progress),file:String(p.file||"")});}});}
+ try{
+  try{model=await load();}catch(e){if(device!=="webgpu")throw e;device="wasm";model=await load();}
+  const questions=[];
+  for(let i=0;i<plan.batches.length;i++){
+   const batch=plan.batches[i];let remaining=batch.count;
+   for(let attempt=0;attempt<2&&remaining>0;attempt++){
+    post("stage",{message:"Writing questions from PDF page "+batch.page+" · passage "+(i+1)+"/"+plan.batches.length+" · "+questions.length+" accepted"});
+    const current={...batch,count:Math.min(remaining,3)};
+    const messages=quizMessages(current,focus,questions.map(q=>q.question));
+    let out;const generate=()=>model(messages,{max_new_tokens:Math.min(1100,350*current.count+100),do_sample:false,repetition_penalty:1.08});
+    try{out=await generate();}catch(e){if(device!=="webgpu")throw e;await model.dispose?.();device="wasm";model=await load();out=await generate();}
+    const generated=out?.[0]?.generated_text,raw=Array.isArray(generated)?generated.at(-1)?.content:generated;
+    const accepted=validatePdfQuestions(parseQuizResponse(raw),current,questions,remaining);
+    questions.push(...accepted);remaining-=accepted.length;
+   }
+  }
+  post("result",{questions,coverage:{processed:plan.batches.length,total:plan.total}});
+ }catch(e){post("error",{message:String(e?.message||e).slice(0,300)});}
+ finally{try{await model?.dispose?.();}catch{}busy=false;}
+};

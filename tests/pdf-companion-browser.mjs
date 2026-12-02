@@ -65,6 +65,8 @@ async function testFlow(browser,{mobile=false,mockPDF=false}={}){
  }
  try{
   await seedProfile(page);
+  // Mock only the AI worker output; desktop still parses a real PDF.
+  await page.addInitScript(()=>{const Real=window.Worker;window.Worker=class{constructor(path,opts){if(!String(path).endsWith("pdf-ai-quiz-worker.js"))return new Real(path,opts);this.dead=false;}postMessage(data){const questions=[{question:"What do solar panels use to convert sunlight into electricity?",choices:["Photovoltaic cells","Wind blades","Fossil fuels","Alternating current"],answer:"Photovoltaic cells",topic:"Solar panels",evidence:"Solar panels convert sunlight into electricity using photovoltaic cells during clear daytime conditions.",explanation:"The lecture identifies photovoltaic cells as the conversion mechanism.",page:1},{question:"Why are energy storage batteries useful when sunlight is unavailable?",choices:["They save electricity for later use","They produce fossil fuels","They replace wind turbines","They increase daylight"],answer:"They save electricity for later use",topic:"Energy storage batteries",evidence:"Energy storage batteries save electricity for later use when sunlight is unavailable.",explanation:"Stored electrical energy can be used later.",page:1}];setTimeout(()=>{if(!this.dead)this.onmessage?.({data:{type:"result",requestId:data.requestId,questions}});},50);}terminate(){this.dead=true;}};});
  await page.goto(root,{waitUntil:"domcontentloaded"});
   const logo=page.locator(".loisel-knowledge-scene"),buddy=page.locator("#loisel-buddy-toggle");
   assert.ok(await logo.isVisible(),"Missing animated knowledge core");

@@ -6,10 +6,15 @@ import {LANGUAGE_LABELS} from "./speech-languages.js";
 import {profileHistory,mergeSessions} from "./library-core.js";
 import {listSessions} from "./memory.js";
 import {extractLecturePdf,pageForEvidence,validateLecturePdf} from "./pdf-lecture.js";
+import {planPdfBatches,validatePdfQuestions} from "./pdf-ai-quiz-core.js";
 const $=id=>document.getElementById(id);
 const create=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text!==undefined)x.textContent=text;return x;};
 let current=null,quiz=[],answers={},quizNotes=null,sourceTitle="",quizLanguage="en",quizPages=[],quizSource=null;
-let pdfLecture=null,pdfReadToken=0,pdfReading=false;
+let pdfLecture=null,pdfReadToken=0,pdfReading=false,quizWorker=null,quizGeneration=0,quizTimer=0;
+function stopPdfQuiz(message="Quiz generation cancelled."){quizGeneration++;clearTimeout(quizTimer);quizWorker?.terminate();quizWorker=null;$("quiz-ai-cancel").classList.add("hidden");$("quiz-form").removeAttribute("aria-busy");$("quiz-build").disabled=pdfReading;if(message)notify(message);}
+$("quiz-ai-cancel").onclick=()=>stopPdfQuiz();
+document.addEventListener("notewave:route-changed",e=>{if(e.detail?.view!=="quiz-studio"&&quizWorker)stopPdfQuiz();});
+window.addEventListener("pagehide",()=>{quizWorker?.terminate();});
 function notify(text){$("quiz-hub-status").textContent=text;}
 function toggleView(showQuiz){
  $("quiz-hub-view").classList.toggle("hidden",!showQuiz);
@@ -55,7 +60,7 @@ function updateSourceMode(){
  $("quiz-paste-group").classList.toggle("hidden",value!=="paste");
  $("quiz-pdf-group").classList.toggle("hidden",value!=="pdf");
 }
-$("quiz-lecture").addEventListener("change",updateSourceMode);
+$("quiz-lecture").addEventListener("change",()=>{if(quizWorker)stopPdfQuiz();updateSourceMode();clearQuiz();});
 const pdfInput=$("quiz-pdf-file"),pdfInfo=$("quiz-pdf-info"),buildButton=$("quiz-build"),askPdf=$("quiz-pdf-ask");
 function publishPdf(source){
  askPdf.disabled=!source;
@@ -63,6 +68,7 @@ function publishPdf(source){
 }
 askPdf.addEventListener("click",()=>{if(!pdfLecture)return;document.dispatchEvent(new CustomEvent("notewave:brain-source",{detail:{text:pdfLecture.text,title:pdfLecture.title,kind:"PDF"}}));$("nav-brain").click();});
 function resetPdf(){
+ if(quizWorker)stopPdfQuiz();
  pdfReadToken++;pdfLecture=null;pdfReading=false;publishPdf(null);
  pdfInput.value="";pdfInfo.textContent="Your PDF stays in this browser for quizzes and Digital Brain.";
  buildButton.disabled=false;
@@ -71,6 +77,7 @@ $("quiz-pdf-clear").addEventListener("click",()=>{
  resetPdf();clearQuiz();notify("PDF cleared. Choose a new lecture PDF to continue.");
 });
 pdfInput.addEventListener("change",async()=>{
+ if(quizWorker)stopPdfQuiz();
  const file=pdfInput.files?.[0],token=++pdfReadToken;
  pdfLecture=null;publishPdf(null);clearQuiz();
  if(!file){resetPdf();return;}
@@ -125,13 +132,14 @@ function clearQuiz(){
  $("quiz-retry").classList.add("hidden");
 }
 $("quiz-form").addEventListener("submit",event=>{
- event.preventDefault();clearQuiz();
+ event.preventDefault();if(quizWorker)return;clearQuiz();
  if(pdfReading){notify("The PDF is still being read. Wait until the pages are ready.");return;}
  if($("quiz-lecture").value==="pdf"&&!pdfLecture){notify("Choose a searchable PDF and wait for the lecture text to be extracted.");return;}
  const chosen=lecture();
  if(chosen.text.length<($("quiz-lecture").value==="pdf"?30:80)){notify("Choose a lecture with at least a short paragraph of information. A topic name alone is not a reliable source for a quiz.");return;}
  sourceTitle=chosen.title;quizLanguage=chosen.language;quizPages=chosen.pages||[];
  const focus=$("quiz-topic").value.trim();
+ if(chosen.pages?.length){generatePdfQuiz(chosen,focus,Number($("quiz-count").value));return;}
  let attempt;
  try{attempt=buildLectureQuiz(chosen.text,{topic:focus,count:Number($("quiz-count").value),pages:chosen.pages||[]});}
  catch(error){notify("Quiz generation failed: "+(error.message||"Try another lecture."));return;}
@@ -140,6 +148,37 @@ $("quiz-form").addEventListener("submit",event=>{
  renderQuiz();
  notify("Ready: "+quiz.length+" concept-based questions from "+sourceTitle+". "+(quiz.length<Number($("quiz-count").value)?"Fewer questions were generated to avoid unsupported options. ":"")+"Submit answers to review missed concepts.");
 });
+function generatePdfQuiz(chosen,focus,count){
+ let plan;try{plan=planPdfBatches(chosen.pages,count,focus);}catch(e){notify(e.message);return;}
+ const id=++quizGeneration;
+ try{
+  quizWorker=new Worker("./pdf-ai-quiz-worker.js",{type:"module"});const worker=quizWorker;
+  $("quiz-build").disabled=true;$("quiz-ai-cancel").classList.remove("hidden");$("quiz-form").setAttribute("aria-busy","true");
+  notify("Preparing local AI. First use requires a large model download (about 1.2–1.8 GB).");
+  const fail=reason=>{if(id!==quizGeneration)return;stopPdfQuiz("Could not generate a reliable PDF quiz: "+reason+" Try a shorter PDF or a device with more memory. No template questions were substituted.");};
+  quizTimer=setTimeout(()=>fail("The local model timed out."),900000);
+  worker.onerror=()=>fail("The local AI could not initialize.");
+  worker.onmessage=({data})=>{
+   if(id!==quizGeneration||data?.requestId!==id)return;
+   if(data.type==="progress")notify("Downloading local model · "+String(data.file||"")+" · "+data.progress+"%");
+   else if(data.type==="stage")notify(String(data.message));
+   else if(data.type==="error")fail(String(data.message));
+   else if(data.type==="result"){
+    // Revalidate worker output before exposing it, including source-page identity.
+    const accepted=[];
+    for(const candidate of data.questions||[]){
+     const batch=plan.batches.find(b=>b.page===candidate.page&&b.text.includes(candidate.evidence));if(!batch)continue;
+     const raw={question:candidate.question,options:candidate.choices,correctIndex:candidate.choices?.indexOf(candidate.answer),topic:candidate.topic,evidence:candidate.evidence,explanation:candidate.explanation};
+     accepted.push(...validatePdfQuestions([raw],batch,accepted,1));if(accepted.length>=plan.target)break;
+    }
+    if(!accepted.length){fail("No model questions passed source and duplicate validation.");return;}
+    stopPdfQuiz("");quiz=accepted;quizSource=chosen;quizNotes=null;renderQuiz();
+    notify("Generated "+quiz.length+" unique AI-written questions from "+plan.batches.length+" of "+plan.total+" PDF passages. "+(quiz.length<plan.target?"Some questions were rejected or could not be generated. ":"")+"Review source evidence after submission.");
+   }
+  };
+  worker.postMessage({type:"generate",requestId:id,plan,focus});
+ }catch(e){stopPdfQuiz("Could not start PDF AI: "+e.message);}
+}
 function renderQuiz(){
  answers={};$("quiz-hub-questions").replaceChildren();
  quiz.forEach((q,index)=>{
@@ -194,7 +233,7 @@ $("quiz-submit").addEventListener("click",()=>{
   item.append(create("p","","Correct answer: "+question.answer+". Your answer: "+(result.selected||"Not answered")+"."));
   item.append(create("blockquote","",question.evidence));
   if(quizPages.length){const page=question.page||pageForEvidence(quizPages,question.evidence);item.append(create("small","quiz-pdf-citation",page?"📄 "+sourceTitle+" · Page "+page:"📄 Extracted from "+sourceTitle));}
-  if(!result.correct)item.append(create("p","quiz-hub-explain","Review the cited lecture passage about "+question.reviewTopic+". The correct answer follows from that source description."));
+  if(!result.correct)item.append(create("p","quiz-hub-explain",question.explanation||("Review the cited lecture passage about "+question.reviewTopic+". The correct answer follows from that source description.")));
   details.append(item);
  }
  $("quiz-submit").classList.add("hidden");
