@@ -35,6 +35,7 @@ async function quizScenario(browser,width,height){
   await page.locator("#quiz-build").click();
   await page.locator(".quiz-hub-question").first().waitFor({state:"visible",timeout:8000});
   assert.ok(await page.locator(".quiz-hub-question").count()>=2);
+  const questions=await page.locator(".quiz-hub-question").all();for(const question of questions){assert.equal(await question.locator("input[type=radio]").count(),4);assert.doesNotMatch(await question.locator("legend").innerText(),/_{2,}/);assert.match(await question.locator(".quiz-hub-option span").first().innerText(),/^A\. /);}
   await page.locator(".quiz-hub-question").first().locator("input[type='radio']").first().check();
   await page.locator("#quiz-submit").click();
   await page.locator("#quiz-hub-results h3").waitFor({state:"visible"});

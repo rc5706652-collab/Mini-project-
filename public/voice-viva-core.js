@@ -1,6 +1,6 @@
-import {buildLectureQuiz} from "./lecture-quiz-core.js";
+import {buildRecallQuiz} from "./legacy-recall-quiz.js";
 export function buildViva(text,{topic="",count=5}={}){
- const q=buildLectureQuiz(String(text||""),{topic,count});if(q.error)return q;
+ const q=buildRecallQuiz(String(text||""),{topic,count});if(q.error)return q;
  return {...q,questions:q.questions.map(({choices,...item})=>({...item,spoken:"Fill in the missing term. "+item.question.replace(/_{2,}/g," blank ")}))};
 }
 // Strict key-term recall, not semantic grading. Never infer correctness from a
