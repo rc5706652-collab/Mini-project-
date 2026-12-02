@@ -19,6 +19,7 @@ async function quizScenario(browser,width,height){
  const errors=[];page.on("pageerror",e=>errors.push(e.message));
  try{
   await seedProfile(page);
+  await page.route("https://www.googleapis.com/youtube/v3/search?**",route=>{const topic=new URL(route.request().url()).searchParams.get("q");assert.match(topic,/Solar panels/);return route.fulfill({status:200,headers:{"access-control-allow-origin":"*","content-type":"application/json"},body:JSON.stringify({items:[{id:{videoId:"abcdefghijk"},snippet:{title:"Solar panels explained",channelTitle:"Test channel",description:"Solar panels tutorial"}},{id:{videoId:"lmnopqrstuv"},snippet:{title:"Unrelated cooking lesson",description:"Cooking"}}]})});});
  await page.goto(url,{waitUntil:"domcontentloaded"});
   assert.match(await page.locator("#hero-title").innerText(),/Loisel/);
   assert.equal(await page.locator("#brain-title").isVisible(),false);
@@ -40,10 +41,8 @@ async function quizScenario(browser,width,height){
   await page.locator("#quiz-submit").click();
   await page.locator("#quiz-hub-results h3").waitFor({state:"visible"});
   assert.ok(await page.locator(".quiz-hub-review").count()>=2);
-  assert.ok(await page.locator(".quiz-video-link").count()>=1,"priority topic should link to learning video search");
-  assert.ok(await page.locator(".quiz-topic-card").count()<=3);assert.equal(await page.locator(".quiz-video-link").count(),await page.locator(".quiz-topic-card").count());assert.equal(await page.locator(".quiz-hub-review .quiz-video-link").count(),0);assert.equal(await page.locator(".quiz-question-review").getAttribute("open"),null);
-  const urlString=await page.locator(".quiz-video-link").first().getAttribute("href");
-  assert.ok(new URL(urlString).hostname==="www.youtube.com");
+  assert.equal(await page.locator(".quiz-video-link").count(),0);assert.equal(await page.locator(".quiz-topic-card").count(),1);assert.equal(await page.locator(".quiz-question-review").getAttribute("open"),null);
+  await page.locator("#quiz-youtube-key").fill("test-api-key");await page.locator("#quiz-youtube-find").click();await page.locator(".quiz-video-link").first().waitFor();assert.equal(await page.locator(".quiz-video-link").getAttribute("href"),"https://www.youtube.com/watch?v=abcdefghijk");assert.equal(await page.locator(".quiz-hub-review .quiz-video-link").count(),0);
   if(width>=700)await page.locator("#workspace-menu").click();
   await page.locator(width<700?"#nw-dock-brain":"#nav-brain").click();
   assert.ok(await page.locator("#brain-view").isVisible());

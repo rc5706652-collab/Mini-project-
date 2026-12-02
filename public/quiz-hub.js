@@ -1,7 +1,8 @@
 // Separate, transcript-grounded lecture quiz workspace.
 // No cloud quiz generation or fabricated video results. Questions and weak
 // concepts are derived from the actual lecture content only.
-import {buildLectureQuiz,diagnoseQuiz,lessonSearchUrl} from "./lecture-quiz-core.js";
+import {buildLectureQuiz,diagnoseQuiz} from "./lecture-quiz-core.js";
+import {findTopicVideos} from "./quiz-video-core.js";
 import {LANGUAGE_LABELS} from "./speech-languages.js";
 import {profileHistory,mergeSessions} from "./library-core.js";
 import {listSessions} from "./memory.js";
@@ -123,7 +124,10 @@ function lecture(){
  }
  return {text:"",title:"",language:"en"};
 }
+let videoLookup=null;
+function cancelVideoLookup(){videoLookup?.abort();videoLookup=null;}
 function clearQuiz(){
+ cancelVideoLookup();
  quiz=[];answers={};quizNotes=null;quizSource=null;
  $("quiz-hub-questions").replaceChildren();
  $("quiz-hub-results").replaceChildren();
@@ -199,6 +203,7 @@ function renderQuiz(){
 }
 $("quiz-retry").addEventListener("click",()=>{
  if(!quiz.length)return;
+ cancelVideoLookup();
  $("quiz-hub-results").classList.add("hidden");
  $("quiz-hub-results").replaceChildren();
  renderQuiz();
@@ -206,6 +211,7 @@ $("quiz-retry").addEventListener("click",()=>{
 });
 $("quiz-submit").addEventListener("click",()=>{
  if(!quiz.length)return;
+ cancelVideoLookup();
  const grade=diagnoseQuiz(quiz,answers),holder=$("quiz-hub-results");
  document.dispatchEvent(new CustomEvent("notewave:brain-quiz",{detail:{source:quizSource,questions:quiz,answers:{...answers}}}));
  holder.replaceChildren();
@@ -213,17 +219,19 @@ $("quiz-submit").addEventListener("click",()=>{
  holder.append(create("h3","","Your learning report — "+grade.correct+" / "+grade.total+" ("+grade.score+"%)"));
  const wrongCount=grade.results.filter(r=>!r.correct&&r.selected!=null).length,skippedCount=grade.results.filter(r=>r.selected==null).length;
  holder.append(create("p","muted",wrongCount+" incorrect · "+skippedCount+" unanswered. Topics come from the exact concepts tested in the lecture. This is a practice result, not a formal assessment."));
- const missedTopics=grade.reviewTopics.filter(t=>t.wrong>0),topics=missedTopics.slice(0,3);
+ const missedTopics=grade.reviewTopics.filter(t=>t.wrong>0),topics=missedTopics;
  if(topics.length){
   const panel=create("section","quiz-topic-priorities");panel.setAttribute("aria-label","Priority study topics");
-  panel.append(create("h4","quiz-topic-heading",wrongCount?"Top topics to improve":"Topics to practise"),create("p","muted","Focus on these topics first. Each topic has one video lesson search, not a separate link for every question."));
+  panel.append(create("h4","quiz-topic-heading",wrongCount?"Top topics to improve":"Topics to practise"),create("p","muted","Only incorrectly answered concepts are listed. Connect YouTube to retrieve actual matching video lessons."));
+  const videoSlots=[];
   topics.forEach((topic,index)=>{
    const card=create("article","quiz-topic-card");card.append(create("small","quiz-topic-rank",index===0&&topic.wrong?"TOP PRIORITY":(topic.wrong?"PRIORITY "+(index+1):"NOT YET ASSESSED")));
    card.append(create("h5","",topic.topic),create("p","",topic.wrong+" incorrect · "+topic.skipped+" unanswered · "+topic.correct+" correct out of "+topic.total));
    if(topic.evidence.length){const source=create("details","quiz-topic-evidence");source.append(create("summary","","Lecture evidence"));for(const excerpt of topic.evidence.slice(0,3))source.append(create("blockquote","",excerpt));card.append(source);}
-   const videos=create("a","quiz-video-link","▶ Find topic lessons");videos.href=lessonSearchUrl(topic.topic,"",quizLanguage);videos.target="_blank";videos.rel="noopener noreferrer";videos.setAttribute("aria-label","Search YouTube for video lessons on "+topic.topic+" (external site)");card.append(videos);panel.append(card);
+   const slot=create("div","quiz-video-results");slot.append(create("p","muted","Video lookup not connected."));videoSlots.push({topic:topic.topic,slot});card.append(slot);panel.append(card);
   });
-  if(missedTopics.length>3)panel.append(create("p","muted","Showing the top 3 of "+missedTopics.length+" incorrectly answered topics."));
+  const connect=create("section","quiz-video-connect"),label=create("label","","YouTube Data API key (restricted to this website)"),key=create("input");key.type="password";key.id="quiz-youtube-key";key.autocomplete="off";key.setAttribute("aria-label","YouTube Data API key");label.append(key);const button=create("button","soft-button","Find matching videos");button.type="button";button.id="quiz-youtube-find";const info=create("p","muted","Only weak-topic names are sent to YouTube when you choose Find matching videos. The key is not saved; PDF text and answers stay local.");const setup=create("a","","YouTube API setup guide");setup.href="https://developers.google.com/youtube/v3/getting-started";setup.target="_blank";setup.rel="noopener noreferrer";connect.append(label,button,info,setup);panel.prepend(connect);
+  button.onclick=async()=>{const apiKey=key.value.trim();if(!apiKey){info.textContent="Enter a restricted YouTube Data API key first.";return;}cancelVideoLookup();const controller=new AbortController();videoLookup=controller;button.disabled=true;key.value="";const timer=setTimeout(()=>controller.abort(),30000);try{for(const {topic,slot} of videoSlots){if(controller.signal.aborted)break;slot.replaceChildren(create("p","muted","Finding relevant video lessons…"));try{const matches=await findTopicVideos(topic,apiKey,quizLanguage,{signal:controller.signal});if(controller.signal.aborted)break;slot.replaceChildren();if(!matches.length)slot.append(create("p","muted","No sufficiently matching video was found."));for(const video of matches){const link=create("a","quiz-video-link","▶ "+video.title);link.href=video.url;link.target="_blank";link.rel="noopener noreferrer";slot.append(link,create("p","muted",video.channel));}}catch(e){if(controller.signal.aborted)break;slot.replaceChildren(create("p","muted",e.message));}}}finally{clearTimeout(timer);if(videoLookup===controller){videoLookup=null;button.disabled=false;info.textContent=controller.signal.aborted?"Lookup stopped or timed out. Enter your key to retry.":"Lookup complete. Results are matched using titles and descriptions, not watched or independently fact-checked.";}}};
   const brain=create("button","soft-button","Review in Digital Brain");brain.type="button";brain.addEventListener("click",()=>$("nav-brain").click());panel.append(brain);holder.append(panel);
  }else holder.append(create("p","quiz-hub-success",skippedCount?"No incorrect answers among the questions you answered. Answer the skipped questions to assess those concepts.":"Great work! You answered all these questions correctly. Try another lecture to test broader understanding."));
  const details=create("details","quiz-question-review");details.append(create("summary","","Review individual answers ("+grade.total+")"));holder.append(details);

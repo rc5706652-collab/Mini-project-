@@ -257,3 +257,7 @@ Quiz Studio now extracts readable subject/description facts and creates four-opt
 ## AI-written PDF comprehension quizzes
 
 PDF Quiz Studio now calls a dedicated local Qwen2.5-1.5B-Instruct worker rather than the extractive concept question generator. It plans passages across the PDF, prompts for diverse comprehension questions, validates verbatim evidence, source topics, answer lexical support, four unique choices, and duplicate questions/evidence, and never silently falls back to templated questions. Long PDFs are sampled across the document; the UI reports coverage. Local model files can require 1.2–1.8 GB and substantial device memory; generated answers require review, since lexical checks cannot prove semantic correctness. Browser integration tests mock AI output but exercise actual PDF parsing on desktop; real inference quality and download compatibility are not yet validated. Other lecture sources retain the previous engine.
+
+## Actual weak-topic video links
+
+Quiz results list all incorrectly answered topics (not correct or unanswered-only topics). An explicit YouTube lookup uses the official Data API with a user-supplied website-restricted key, not stored or embedded. Only topic names are sent; returned IDs are validated and ranked by title and description. Results are individual watch links, not search pages. No matches or API errors are shown honestly. This requires a configured API key and available quota; tests mock API responses and do not prove live API access or video instructional accuracy.
