@@ -249,3 +249,7 @@ New notes and knowledge indexing use profile-specific localStorage keys and Inde
 ## Topic-level Quiz Studio recommendations
 
 Quiz Studio groups question results by explicit lecture focus, source section headings, or source-derived subject phrases. Up to three priority topics appear after submission, with incorrect and unanswered counts kept separate and one YouTube topic-search link per topic. Incorrect topics rank before unassessed topics; correct-only topics are omitted. Individual answer evidence and PDF page citations remain available in an expandable review. Grouping is deterministic and approximate, not a semantic diagnosis; the links open YouTube search results, not verified individual videos. No API fees or new network services are introduced.
+
+## Concept-based lecture MCQs
+
+Quiz Studio now extracts readable subject/description facts and creates four-option concept questions with source-derived choices, not word blanks. Questions are interleaved across concepts, require distinct alternatives, and omit ambiguous candidates or insufficient material. PDF evidence must match a source page. The result recommends videos only for incorrectly answered concepts, using one exact-topic YouTube search per priority topic (not verified individual videos). Skipped questions are counted separately. The deterministic engine is currently optimized for English readable text and is not a general-purpose semantic reasoning model; scanned PDFs require OCR.

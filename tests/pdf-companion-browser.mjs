@@ -82,12 +82,14 @@ async function testFlow(browser,{mobile=false,mockPDF=false}={}){
   await page.locator("#quiz-build").click();
   await page.locator(".quiz-hub-question").first().waitFor({state:"visible",timeout:12000});
   assert.ok(await page.locator(".quiz-hub-question").count()>=2,"Extracted lecture should generate questions");
+  const questions=await page.locator(".quiz-hub-question").all();for(const question of questions){assert.equal(await question.locator("input[type=radio]").count(),4);assert.doesNotMatch(await question.locator("legend").innerText(),/_{2,}/);}
+  const firstTopic="Solar panels";
   await page.locator(".quiz-hub-question").first().locator("input[type=radio]").first().check();
   await page.locator("#quiz-submit").click();
   await page.locator(".quiz-question-review > summary").click();
   await page.locator(".quiz-pdf-citation").first().waitFor({state:"visible"});
   assert.match(await page.locator(".quiz-pdf-citation").first().innerText(),/Page 1/);
-  assert.ok(await page.locator(".quiz-video-link").count()>0);assert.ok(await page.locator(".quiz-topic-card").count()<=3);assert.equal(await page.locator(".quiz-hub-review .quiz-video-link").count(),0);
+  assert.equal(await page.locator(".quiz-video-link").count(),1);assert.equal(await page.locator(".quiz-topic-card h5").innerText(),firstTopic);assert.match(new URL(await page.locator(".quiz-video-link").getAttribute("href")).searchParams.get("search_query"),/^Solar panels tutorial explanation$/);assert.ok(await page.locator(".quiz-topic-card").count()<=3);assert.equal(await page.locator(".quiz-hub-review .quiz-video-link").count(),0);
   await page.locator("#quiz-pdf-ask").click();
   assert.ok(await page.locator("#brain-view").isVisible());
   assert.equal(await page.locator("#main-view").isVisible(),false);

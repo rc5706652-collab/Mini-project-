@@ -133,12 +133,12 @@ $("quiz-form").addEventListener("submit",event=>{
  sourceTitle=chosen.title;quizLanguage=chosen.language;quizPages=chosen.pages||[];
  const focus=$("quiz-topic").value.trim();
  let attempt;
- try{attempt=buildLectureQuiz(chosen.text,{topic:focus,count:Number($("quiz-count").value)});}
+ try{attempt=buildLectureQuiz(chosen.text,{topic:focus,count:Number($("quiz-count").value),pages:chosen.pages||[]});}
  catch(error){notify("Quiz generation failed: "+(error.message||"Try another lecture."));return;}
  if(attempt.error){notify(attempt.error);return;}
  quiz=attempt.questions;quizNotes=attempt.notes;quizSource=chosen;
  renderQuiz();
- notify("Ready: "+quiz.length+" source-grounded questions from "+sourceTitle+". Submit answers to reveal explanations and weak concepts.");
+ notify("Ready: "+quiz.length+" concept-based questions from "+sourceTitle+". "+(quiz.length<Number($("quiz-count").value)?"Fewer questions were generated to avoid unsupported options. ":"")+"Submit answers to review missed concepts.");
 });
 function renderQuiz(){
  answers={};$("quiz-hub-questions").replaceChildren();
@@ -151,7 +151,7 @@ function renderQuiz(){
    const input=create("input");input.type="radio";input.name="lecture-q-"+index;
    input.value=choice;input.checked=answers[q.id]===choice;
    input.addEventListener("change",()=>{answers[q.id]=choice;notify(Object.keys(answers).length+" / "+quiz.length+" answered");});
-   const text=create("span","",choice);
+   const text=create("span","",""+String.fromCharCode(65+optionIndex)+". "+choice);
    label.append(input,text);card.append(label);
   });
   $("quiz-hub-questions").append(card);
@@ -173,8 +173,8 @@ $("quiz-submit").addEventListener("click",()=>{
  holder.classList.remove("hidden");
  holder.append(create("h3","","Your learning report — "+grade.correct+" / "+grade.total+" ("+grade.score+"%)"));
  const wrongCount=grade.results.filter(r=>!r.correct&&r.selected!=null).length,skippedCount=grade.results.filter(r=>r.selected==null).length;
- holder.append(create("p","muted",wrongCount+" incorrect · "+skippedCount+" unanswered. Topics are grouped from lecture headings, selected focus or source phrases; this is a practice result, not a formal assessment."));
- const topics=grade.reviewTopics.slice(0,3);
+ holder.append(create("p","muted",wrongCount+" incorrect · "+skippedCount+" unanswered. Topics come from the exact concepts tested in the lecture. This is a practice result, not a formal assessment."));
+ const missedTopics=grade.reviewTopics.filter(t=>t.wrong>0),topics=missedTopics.slice(0,3);
  if(topics.length){
   const panel=create("section","quiz-topic-priorities");panel.setAttribute("aria-label","Priority study topics");
   panel.append(create("h4","quiz-topic-heading",wrongCount?"Top topics to improve":"Topics to practise"),create("p","muted","Focus on these topics first. Each topic has one video lesson search, not a separate link for every question."));
@@ -184,17 +184,17 @@ $("quiz-submit").addEventListener("click",()=>{
    if(topic.evidence.length){const source=create("details","quiz-topic-evidence");source.append(create("summary","","Lecture evidence"));for(const excerpt of topic.evidence.slice(0,3))source.append(create("blockquote","",excerpt));card.append(source);}
    const videos=create("a","quiz-video-link","▶ Find topic lessons");videos.href=lessonSearchUrl(topic.topic,"",quizLanguage);videos.target="_blank";videos.rel="noopener noreferrer";videos.setAttribute("aria-label","Search YouTube for video lessons on "+topic.topic+" (external site)");card.append(videos);panel.append(card);
   });
-  if(grade.reviewTopics.length>3)panel.append(create("p","muted","Showing the top 3 of "+grade.reviewTopics.length+" topics that need practice."));
+  if(missedTopics.length>3)panel.append(create("p","muted","Showing the top 3 of "+missedTopics.length+" incorrectly answered topics."));
   const brain=create("button","soft-button","Review in Digital Brain");brain.type="button";brain.addEventListener("click",()=>$("nav-brain").click());panel.append(brain);holder.append(panel);
- }else holder.append(create("p","quiz-hub-success","Great work! You answered all these questions correctly. Try another lecture to test broader understanding."));
+ }else holder.append(create("p","quiz-hub-success",skippedCount?"No incorrect answers among the questions you answered. Answer the skipped questions to assess those concepts.":"Great work! You answered all these questions correctly. Try another lecture to test broader understanding."));
  const details=create("details","quiz-question-review");details.append(create("summary","","Review individual answers ("+grade.total+")"));holder.append(details);
  for(const question of quiz){
   const result=grade.results.find(x=>x.id===question.id),item=create("article","quiz-hub-review "+(result.correct?"review-correct":"review-weak"));
   item.append(create("strong","",result.correct?"✓ Correct: "+question.answer:result.selected==null?"Unanswered: "+question.answer:"Incorrect: "+question.answer));
   item.append(create("p","","Correct answer: "+question.answer+". Your answer: "+(result.selected||"Not answered")+"."));
   item.append(create("blockquote","",question.evidence));
-  if(quizPages.length){const page=pageForEvidence(quizPages,question.evidence);item.append(create("small","quiz-pdf-citation",page?"📄 "+sourceTitle+" · Page "+page:"📄 Extracted from "+sourceTitle));}
-  if(!result.correct)item.append(create("p","quiz-hub-explain","Review the cited lecture passage: "+question.answer+" is the missing key term. Revisit this concept before trying again."));
+  if(quizPages.length){const page=question.page||pageForEvidence(quizPages,question.evidence);item.append(create("small","quiz-pdf-citation",page?"📄 "+sourceTitle+" · Page "+page:"📄 Extracted from "+sourceTitle));}
+  if(!result.correct)item.append(create("p","quiz-hub-explain","Review the cited lecture passage about "+question.reviewTopic+". The correct answer follows from that source description."));
   details.append(item);
  }
  $("quiz-submit").classList.add("hidden");
