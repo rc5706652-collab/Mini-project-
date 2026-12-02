@@ -66,8 +66,6 @@ async function testFlow(browser,{mobile=false,mockPDF=false}={}){
  try{
   await seedProfile(page);
   await page.route("https://www.googleapis.com/youtube/v3/search?**",route=>{const topic=new URL(route.request().url()).searchParams.get("q");assert.match(topic,/Solar panels/);return route.fulfill({status:200,headers:{"access-control-allow-origin":"*","content-type":"application/json"},body:JSON.stringify({items:[{id:{videoId:"abcdefghijk"},snippet:{title:"Solar panels explained",channelTitle:"Test channel",description:"Solar panels tutorial"}},{id:{videoId:"lmnopqrstuv"},snippet:{title:"Unrelated cooking lesson",description:"Cooking"}}]})});});
-  // Mock only the AI worker output; desktop still parses a real PDF.
-  await page.addInitScript(()=>{const Real=window.Worker;window.Worker=class{constructor(path,opts){if(!String(path).endsWith("pdf-ai-quiz-worker.js"))return new Real(path,opts);this.dead=false;}postMessage(data){const questions=[{question:"What do solar panels use to convert sunlight into electricity?",choices:["Photovoltaic cells","Wind blades","Fossil fuels","Alternating current"],answer:"Photovoltaic cells",topic:"Solar panels",evidence:"Solar panels convert sunlight into electricity using photovoltaic cells during clear daytime conditions.",explanation:"The lecture identifies photovoltaic cells as the conversion mechanism.",page:1},{question:"Why are energy storage batteries useful when sunlight is unavailable?",choices:["They save electricity for later use","They produce fossil fuels","They replace wind turbines","They increase daylight"],answer:"They save electricity for later use",topic:"Energy storage batteries",evidence:"Energy storage batteries save electricity for later use when sunlight is unavailable.",explanation:"Stored electrical energy can be used later.",page:1}];setTimeout(()=>{if(!this.dead)this.onmessage?.({data:{type:"result",requestId:data.requestId,questions}});},50);}terminate(){this.dead=true;}};});
  await page.goto(root,{waitUntil:"domcontentloaded"});
   const logo=page.locator(".loisel-knowledge-scene"),buddy=page.locator("#loisel-buddy-toggle");
   assert.ok(await logo.isVisible(),"Missing animated knowledge core");
@@ -85,8 +83,8 @@ async function testFlow(browser,{mobile=false,mockPDF=false}={}){
   await page.locator("#quiz-build").click();
   await page.locator(".quiz-hub-question").first().waitFor({state:"visible",timeout:12000});
   assert.ok(await page.locator(".quiz-hub-question").count()>=2,"Extracted lecture should generate questions");
-  const questions=await page.locator(".quiz-hub-question").all();for(const question of questions){assert.equal(await question.locator("input[type=radio]").count(),4);assert.doesNotMatch(await question.locator("legend").innerText(),/_{2,}/);}
-  const firstTopic="Solar panels";
+  const questions=await page.locator(".quiz-hub-question").all();for(const question of questions){assert.equal(await question.locator("input[type=radio]").count(),4);assert.doesNotMatch(await question.locator("legend").innerText(),/_{2,}|which concept matches/i);}
+  const firstTopic="Solar panels";assert.match(await page.locator("#quiz-hub-status").innerText(),/No model download required/);
   await page.locator(".quiz-hub-question").first().locator("input[type=radio]").first().check();
   await page.locator("#quiz-submit").click();
   await page.locator(".quiz-question-review > summary").click();
