@@ -265,3 +265,6 @@ Quiz results list all incorrectly answered topics (not correct or unanswered-onl
 CPU compatibility: the quiz worker uses the smaller Qwen2.5-0.5B model on WASM and Qwen2.5-1.5B on WebGPU, both q4. The CPU model is less capable; questions must still pass source and duplication checks. Real-device quality is not guaranteed.
 
 Heading-based review: PDF questions resolve their verbatim evidence to the nearest preceding numbered section or explicit chapter/Markdown heading, including continuation pages. Wrong questions sharing a heading are grouped together. Unstructured material falls back to its validated concept. Each group includes a clearly labeled YouTube search link without credentials, and optional individual video retrieval through the official API. Search links are not verified video recommendations.
+
+## PDF quiz reliability hotfix
+The default PDF quiz path no longer requires local LLM inference or a model download. It uses deterministic, source-grounded fact questions, four distinct options, page evidence, duplicate filtering and section-heading-based weak-topic review. This is a rule-based generator, not ChatGPT-level semantic question authoring. The experimental local model files remain in the repository but are no longer invoked by PDF Quiz Studio. Browser tests exercise the real fast generator, not mocked AI responses.
