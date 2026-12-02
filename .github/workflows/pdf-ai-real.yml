@@ -1,0 +1,24 @@
+name: Verify real PDF AI inference
+on:
+  pull_request:
+    paths:
+      - 'public/pdf-ai-quiz-*.js'
+      - 'tests/pdf-ai-real-browser.mjs'
+      - '.github/workflows/pdf-ai-real.yml'
+jobs:
+  inference:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 16
+    container:
+      image: mcr.microsoft.com/playwright:v1.56.1-noble
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check real worker syntax
+        run: node --check public/pdf-ai-quiz-worker.js
+      - name: Install browser test package
+        run: npm install --no-save playwright@1.56.1
+      - name: Actual local model generation in Chromium
+        run: node tests/pdf-ai-real-browser.mjs

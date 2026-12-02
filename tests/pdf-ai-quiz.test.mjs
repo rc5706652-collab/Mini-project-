@@ -1,0 +1,18 @@
+import test from "node:test";import assert from "node:assert/strict";import {planPdfBatches,quizMessages,parseQuizResponse,validatePdfQuestions} from "../public/pdf-ai-quiz-core.js";
+const passage="Round robin assigns a fixed time quantum to each process. If a process has not completed when its quantum expires, it returns to the ready queue. Deadlock occurs when processes wait indefinitely for resources.";
+const batch={page:4,text:passage,count:3};
+const example={question:"What happens when a process exhausts its round robin time quantum before completion?",options:["It returns to the ready queue","It terminates","It holds the CPU indefinitely","It enters permanent deadlock"],correctIndex:0,topic:"Round robin",evidence:"Round robin assigns a fixed time quantum to each process. If a process has not completed when its quantum expires, it returns to the ready queue.",explanation:"An unfinished process returns to the ready queue when its quantum expires."};
+test("plans passages across PDF instead of only reading its beginning",()=>{const pages=Array.from({length:10},(_,i)=>({page:i+1,text:passage+" "+i}));const plan=planPdfBatches(pages,3);assert.deepEqual(plan.batches.map(b=>b.page),[1,6,10]);assert.equal(plan.total,10);assert.match(quizMessages(plan.batches[0],"")[0].content,/practical application/);assert.throws(()=>planPdfBatches(pages,3,"photosynthesis"));});
+test("validates original question, correct answer and exact page evidence",()=>{const result=validatePdfQuestions([example],batch);assert.equal(result.length,1);assert.equal(result[0].page,4);assert.equal(result[0].reviewTopic,"Round robin");assert.equal(result[0].choices.length,4);assert.equal(result[0].answer,example.options[0]);});
+test("rejects repeated questions, copied stems, unsupported quotes, fake topics and answers",()=>{assert.equal(validatePdfQuestions([example,example],batch).length,1);assert.equal(validatePdfQuestions([example],batch,validatePdfQuestions([example],batch)).length,0);for(const bad of [{question:"Which concept matches this description?"},{question:"Fill in the blank: ______?"},{evidence:"Made up statement not present in the source."},{topic:"Photosynthesis"},{correctIndex:1},{options:["same","same","same","same"]}])assert.deepEqual(validatePdfQuestions([{...example,...bad}],batch),[]);});
+test("strict JSON output and no heuristic fallback",()=>{assert.equal(parseQuizResponse(JSON.stringify([example])).length,1);assert.deepEqual(parseQuizResponse("not JSON"),[]);});
+
+test("academic coverage skips obvious administrative pages",()=>{const p=planPdfBatches([{page:1,text:"Certificate. This report is submitted in partial fulfillment of the degree."},{page:2,text:passage},{page:3,text:"References. Software engineering reference materials."}],3);assert.deepEqual(p.batches.map(b=>b.page),[2]);});
+
+test("PDF headings map evidence to the actual subsection, including next-page continuation",()=>{
+ const pages=[{page:1,text:"CHAPTER 06\nSoftware Process Model – Agile and Project Life Cycle\n6.1 Selected model and justification\nAgile adapts the backlog through stakeholder feedback.\n6.2 Agile development approach\nRound robin assigns a fixed time quantum to each process. If a process has not completed when its quantum expires, it returns to the ready queue."},{page:2,text:"Deadlock occurs when processes wait indefinitely for resources."}];
+ const plan=planPdfBatches(pages,2);
+ const r=validatePdfQuestions([example],plan.batches[0]);
+ assert.equal(r[0].reviewTopic,"Agile development approach");
+ assert.equal(plan.batches[1].headings[0].name,"Agile development approach");
+});
