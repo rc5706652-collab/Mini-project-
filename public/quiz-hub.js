@@ -158,7 +158,7 @@ function generatePdfQuiz(chosen,focus,count){
  try{
   quizWorker=new Worker("./pdf-ai-quiz-worker.js",{type:"module"});const worker=quizWorker;
   $("quiz-build").disabled=true;$("quiz-ai-cancel").classList.remove("hidden");$("quiz-form").setAttribute("aria-busy","true");
-  notify("Preparing local AI. First use requires a large model download (about 1.2–1.8 GB).");
+  notify("Preparing local AI. First use requires a large model download (hundreds of MB on CPU; larger on GPU).");
   const fail=reason=>{if(id!==quizGeneration)return;stopPdfQuiz("Could not generate a reliable PDF quiz: "+reason+" Try a shorter PDF or a device with more memory. No template questions were substituted.");};
   quizTimer=setTimeout(()=>fail("The local model timed out."),900000);
   worker.onerror=()=>fail("The local AI could not initialize.");

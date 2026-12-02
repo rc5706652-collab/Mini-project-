@@ -1,13 +1,13 @@
 // All PDF content and inference remain in the user's browser.
 import {quizMessages,parseQuizResponse,validatePdfQuestions} from "./pdf-ai-quiz-core.js";
 
-const MODEL="onnx-community/Qwen2.5-1.5B-Instruct";
+const GPU_MODEL="onnx-community/Qwen2.5-1.5B-Instruct",CPU_MODEL="onnx-community/Qwen2.5-0.5B-Instruct";
 let busy=false;
 self.onmessage=async({data})=>{
  if(data?.type!=="generate"||busy)return;busy=true;
  const {requestId,plan,focus}=data;const post=(type,extra={})=>self.postMessage({requestId,type,...extra});let model,pipeline,device="wasm";
  try{if(data.device!=="cpu"&&await self.navigator?.gpu?.requestAdapter())device="webgpu";}catch{}
- async function load(){post("stage",{message:"Loading the local quiz AI ("+device+"). First use downloads model files."});return pipeline("text-generation",MODEL,{device,dtype:device==="webgpu"?"q4f16":"q4",progress_callback:p=>{if(p.status==="progress"&&Number.isFinite(p.progress))post("progress",{progress:Math.round(p.progress),file:String(p.file||"")});}});}
+ async function load(){post("stage",{message:"Loading the local quiz AI ("+device+"). First use downloads model files."});return pipeline("text-generation",device==="webgpu"?GPU_MODEL:CPU_MODEL,{device,dtype:"q4",progress_callback:p=>{if(p.status==="progress"&&Number.isFinite(p.progress))post("progress",{progress:Math.round(p.progress),file:String(p.file||"")});}});}
  try{
   post("stage",{message:"Initializing local AI runtime…"});
   const runtime=await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js");pipeline=runtime.pipeline;const env=runtime.env;env.allowLocalModels=false;
@@ -28,6 +28,6 @@ self.onmessage=async({data})=>{
    }
   }
   post("result",{questions,coverage:{processed:plan.batches.length,total:plan.total}});
- }catch(e){post("error",{message:String(e?.message||e).slice(0,300)});}
+ }catch(e){post("error",{message:("Local model failed: "+String(e?.message||e)).slice(0,300)});}
  finally{try{await model?.dispose?.();}catch{}busy=false;}
 };

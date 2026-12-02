@@ -261,3 +261,5 @@ PDF Quiz Studio now calls a dedicated local Qwen2.5-1.5B-Instruct worker rather 
 ## Actual weak-topic video links
 
 Quiz results list all incorrectly answered topics (not correct or unanswered-only topics). An explicit YouTube lookup uses the official Data API with a user-supplied website-restricted key, not stored or embedded. Only topic names are sent; returned IDs are validated and ranked by title and description. Results are individual watch links, not search pages. No matches or API errors are shown honestly. This requires a configured API key and available quota; tests mock API responses and do not prove live API access or video instructional accuracy.
+
+CPU compatibility: the quiz worker uses the smaller Qwen2.5-0.5B model on WASM and Qwen2.5-1.5B on WebGPU, both q4. The CPU model is less capable; questions must still pass source and duplication checks. Real-device quality is not guaranteed.
