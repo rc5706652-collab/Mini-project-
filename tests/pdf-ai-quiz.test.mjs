@@ -8,3 +8,11 @@ test("rejects repeated questions, copied stems, unsupported quotes, fake topics 
 test("strict JSON output and no heuristic fallback",()=>{assert.equal(parseQuizResponse(JSON.stringify([example])).length,1);assert.deepEqual(parseQuizResponse("not JSON"),[]);});
 
 test("academic coverage skips obvious administrative pages",()=>{const p=planPdfBatches([{page:1,text:"Certificate. This report is submitted in partial fulfillment of the degree."},{page:2,text:passage},{page:3,text:"References. Software engineering reference materials."}],3);assert.deepEqual(p.batches.map(b=>b.page),[2]);});
+
+test("PDF headings map evidence to the actual subsection, including next-page continuation",()=>{
+ const pages=[{page:1,text:"CHAPTER 06\nSoftware Process Model – Agile and Project Life Cycle\n6.1 Selected model and justification\nAgile adapts the backlog through stakeholder feedback.\n6.2 Agile development approach\nRound robin assigns a fixed time quantum to each process. If a process has not completed when its quantum expires, it returns to the ready queue."},{page:2,text:"Deadlock occurs when processes wait indefinitely for resources."}];
+ const plan=planPdfBatches(pages,2);
+ const r=validatePdfQuestions([example],plan.batches[0]);
+ assert.equal(r[0].reviewTopic,"Agile development approach");
+ assert.equal(plan.batches[1].headings[0].name,"Agile development approach");
+});

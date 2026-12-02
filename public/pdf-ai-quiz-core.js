@@ -1,5 +1,6 @@
 // Plan page-grounded model prompts and validate responses. No template fallback.
 import {tokenize} from "./notes.js";
+import {indexPdfHeadings,headingForEvidence} from "./pdf-heading-core.js";
 export const normalize=s=>String(s??"").normalize("NFKC").replace(/\s+/gu," ").trim();
 const key=s=>normalize(s).toLowerCase().replace(/[^\p{L}\p{M}\p{N} ]/gu," ").replace(/\s+/g," ").trim();
 const tokens=s=>new Set(tokenize(s));
@@ -13,7 +14,8 @@ export function isStudyPage(text){
  return true;
 }
 export function planPdfBatches(pages,count=8,focus=""){
- const target=Math.max(1,Math.min(12,Number(count)||8)),parts=(pages||[]).filter(p=>isStudyPage(p.text)).flatMap(p=>slices(p.text).map(text=>({page:p.page,text}))),terms=tokenize(focus);
+ const studyPages=(pages||[]).filter(p=>isStudyPage(p.text)),headings=indexPdfHeadings(studyPages);
+ const target=Math.max(1,Math.min(12,Number(count)||8)),parts=studyPages.flatMap(p=>slices(p.text).map(text=>({page:p.page,text,pageText:p.text,headings:headings.get(p.page)||[]}))),terms=tokenize(focus);
  const relevant=terms.length?parts.filter(p=>terms.every(t=>tokens(p.text).has(t))):parts;
  if(!relevant.length)throw Error(terms.length?"The requested topic was not found in readable PDF passages.":"No readable PDF passages were found.");
  const n=Math.min(target,relevant.length),selected=Array.from({length:n},(_,i)=>relevant[n===1?0:Math.round(i*(relevant.length-1)/(n-1))]);
@@ -39,7 +41,7 @@ export function validatePdfQuestions(raw,batch,previous=[],limit=batch.count){
   if([...previous,...accepted].some(q=>key(q.question)===key(question)||overlap(q.question,question)>=.82||key(q.evidence)===key(evidence)||overlap(q.evidence,evidence)>=.9))continue;
   // Stable answer placement independent of the model's preferred index.
   const rotated=choices.slice(),[correct]=rotated.splice(index,1);rotated.splice((previous.length+accepted.length+1)%4,0,correct);
-  accepted.push({id:"pdf-q"+(previous.length+accepted.length+1),question,choices:rotated,answer,topic,reviewTopic:topic,evidence,explanation,page:batch.page});
+  accepted.push({id:"pdf-q"+(previous.length+accepted.length+1),question,choices:rotated,answer,topic,reviewTopic:headingForEvidence(batch.pageText||batch.text,evidence,batch.headings)||topic,evidence,explanation,page:batch.page});
  }
  return accepted;
 }
