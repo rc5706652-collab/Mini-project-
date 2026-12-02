@@ -65,7 +65,6 @@ async function testFlow(browser,{mobile=false,mockPDF=false}={}){
  }
  try{
   await seedProfile(page);
-  await page.route("https://www.googleapis.com/youtube/v3/search?**",route=>{const topic=new URL(route.request().url()).searchParams.get("q");assert.match(topic,/Solar panels/);return route.fulfill({status:200,headers:{"access-control-allow-origin":"*","content-type":"application/json"},body:JSON.stringify({items:[{id:{videoId:"abcdefghijk"},snippet:{title:"Solar panels explained",channelTitle:"Test channel",description:"Solar panels tutorial"}},{id:{videoId:"lmnopqrstuv"},snippet:{title:"Unrelated cooking lesson",description:"Cooking"}}]})});});
  await page.goto(root,{waitUntil:"domcontentloaded"});
   const logo=page.locator(".loisel-knowledge-scene"),buddy=page.locator("#loisel-buddy-toggle");
   assert.ok(await logo.isVisible(),"Missing animated knowledge core");
@@ -87,10 +86,22 @@ async function testFlow(browser,{mobile=false,mockPDF=false}={}){
   const firstTopic="Solar panels";assert.match(await page.locator("#quiz-hub-status").innerText(),/No model download required/);
   await page.locator(".quiz-hub-question").first().locator("input[type=radio]").first().check();
   await page.locator("#quiz-submit").click();
+  await page.locator(".quiz-video-link").first().waitFor();
+  assert.equal(await page.locator("#quiz-youtube-key").count(),0);
+  assert.equal(await page.locator("#quiz-youtube-find").count(),0);
+  assert.equal(await page.locator(".quiz-video-link").count(),1);
+  assert.equal(await page.locator(".quiz-topic-card").count(),1);
+  const topicLabel=await page.locator(".quiz-topic-card h5").innerText();
+  const videoUrl=new URL(await page.locator(".quiz-video-link").getAttribute("href"));
+  assert.equal(videoUrl.origin,"https://www.youtube.com");
+  assert.equal(videoUrl.pathname,"/results");
+  assert.equal(videoUrl.searchParams.get("search_query"),topicLabel+" tutorial explanation");
+  assert.equal(await page.locator(".quiz-hub-review .quiz-video-link").count(),0);
+  assert.equal(topicLabel,firstTopic);
+
   await page.locator(".quiz-question-review > summary").click();
   await page.locator(".quiz-pdf-citation").first().waitFor({state:"visible"});
   assert.match(await page.locator(".quiz-pdf-citation").first().innerText(),/Page 1/);
-  assert.equal(await page.locator(".quiz-video-link").count(),0);assert.equal(await page.locator(".quiz-topic-card h5").innerText(),firstTopic);assert.equal(await page.locator(".quiz-topic-card").count(),1);await page.locator("#quiz-youtube-key").fill("test-api-key");await page.locator("#quiz-youtube-find").click();await page.locator(".quiz-video-link").first().waitFor();assert.equal(await page.locator(".quiz-video-link").count(),1);assert.equal(await page.locator(".quiz-video-link").getAttribute("href"),"https://www.youtube.com/watch?v=abcdefghijk");assert.equal(await page.locator(".quiz-hub-review .quiz-video-link").count(),0);
   await page.locator("#quiz-pdf-ask").click();
   assert.ok(await page.locator("#brain-view").isVisible());
   assert.equal(await page.locator("#main-view").isVisible(),false);
