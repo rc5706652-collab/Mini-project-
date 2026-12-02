@@ -1,12 +1,16 @@
 // All PDF content and inference remain in the user's browser.
-import {pipeline,env} from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/+esm";
+import {pipeline,env} from "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.web.min.js";
 import {quizMessages,parseQuizResponse,validatePdfQuestions} from "./pdf-ai-quiz-core.js";
 env.allowLocalModels=false;
+env.backends.onnx.wasm.numThreads=1;
+env.backends.onnx.wasm.proxy=false;
+env.backends.onnx.wasm.wasmPaths="https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/";
 const MODEL="onnx-community/Qwen2.5-1.5B-Instruct";
 let busy=false;
 self.onmessage=async({data})=>{
  if(data?.type!=="generate"||busy)return;busy=true;
- const {requestId,plan,focus}=data;const post=(type,extra={})=>self.postMessage({requestId,type,...extra});let model,device=self.navigator?.gpu?"webgpu":"wasm";
+ const {requestId,plan,focus}=data;const post=(type,extra={})=>self.postMessage({requestId,type,...extra});let model,device="wasm";
+ try{if(data.device!=="cpu"&&await self.navigator?.gpu?.requestAdapter())device="webgpu";}catch{}
  async function load(){post("stage",{message:"Loading the local quiz AI ("+device+"). First use downloads model files."});return pipeline("text-generation",MODEL,{device,dtype:device==="webgpu"?"q4f16":"q4",progress_callback:p=>{if(p.status==="progress"&&Number.isFinite(p.progress))post("progress",{progress:Math.round(p.progress),file:String(p.file||"")});}});}
  try{
   try{model=await load();}catch(e){if(device!=="webgpu")throw e;device="wasm";model=await load();}

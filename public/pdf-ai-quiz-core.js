@@ -5,8 +5,15 @@ const key=s=>normalize(s).toLowerCase().replace(/[^\p{L}\p{M}\p{N} ]/gu," ").rep
 const tokens=s=>new Set(tokenize(s));
 function overlap(a,b){const x=tokens(a),y=tokens(b);let hit=0;for(const t of x)if(y.has(t))hit++;return hit/Math.max(1,Math.min(x.size,y.size));}
 function slices(text){const out=[];let rest=normalize(text);while(rest.length>3000){let cut=rest.lastIndexOf(". ",3000);if(cut<1800)cut=rest.lastIndexOf(" ",3000);if(cut<1)cut=3000;else cut++;out.push(rest.slice(0,cut).trim());rest=rest.slice(cut).trim();}if(rest.length>=35)out.push(rest);return out;}
+// Exclude unmistakable administrative front/back matter, not academic chapters.
+export function isStudyPage(text){
+ const t=normalize(text);
+ if(/^(?:certificate|acknowledg(?:e)?ments?|table of contents|contents|list of figures|list of tables|references|bibliography)\b/i.test(t))return false;
+ if(/\bsubmitted (?:by|in partial fulfillment|in partial fulfilment)\b/i.test(t)&&/\b(?:degree|under the guidance|department of)\b/i.test(t)&&!/^chapter\s+\d+/i.test(t))return false;
+ return true;
+}
 export function planPdfBatches(pages,count=8,focus=""){
- const target=Math.max(1,Math.min(12,Number(count)||8)),parts=(pages||[]).flatMap(p=>slices(p.text).map(text=>({page:p.page,text}))),terms=tokenize(focus);
+ const target=Math.max(1,Math.min(12,Number(count)||8)),parts=(pages||[]).filter(p=>isStudyPage(p.text)).flatMap(p=>slices(p.text).map(text=>({page:p.page,text}))),terms=tokenize(focus);
  const relevant=terms.length?parts.filter(p=>terms.every(t=>tokens(p.text).has(t))):parts;
  if(!relevant.length)throw Error(terms.length?"The requested topic was not found in readable PDF passages.":"No readable PDF passages were found.");
  const n=Math.min(target,relevant.length),selected=Array.from({length:n},(_,i)=>relevant[n===1?0:Math.round(i*(relevant.length-1)/(n-1))]);
